@@ -50,6 +50,11 @@ return [
         'title' => 'Le fichier du programme :file est abîmé',
         'do' => 'Le téléchargement a sans doute été coupé. Supprimez le fichier et téléchargez-le à nouveau.',
     ],
+    'jar-web' => [
+        'title' => 'Le fichier du programme :file est une page web',
+        'do' => 'L\'adresse de téléchargement de l\'egg a répondu par une page web, enregistrée à la place du programme. Choisissez le logiciel et la version sur la page Versions, qui récupère elle-même le programme. Un administrateur doit corriger l\'egg, sinon une réinstallation enregistre la même page.',
+        'do_alone' => 'Un administrateur doit corriger l\'adresse de téléchargement de l\'egg. Une réinstallation avant cela enregistre la même page.',
+    ],
     'jar-no-program' => [
         'title' => ':file n’est pas un programme que l’on peut lancer',
         'do' => 'C’est souvent un plugin, un mod ou un installateur. Indiquez le fichier du serveur lui-même sur la page Démarrage.',

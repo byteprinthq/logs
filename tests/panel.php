@@ -387,6 +387,16 @@ try {
     $is('is left out and named', [200, ['slow'], true], [$ask($reader, 'GET', '/check', ['path' => 'logs/latest.log']), $json('slow'), microtime(true) - $start < 5]);
     $settings->setMany(['own_rules' => '']);
 
+    // A web page saved instead of the program, as an egg's download does that does not follow a redirect.
+    $write('/logs/latest.log', "Error: Invalid or corrupt jarfile bungeecord.jar\n");
+    $write('/bungeecord.jar', "<html>\r\n<head><title>301 Moved Permanently</title></head>\r\n</html>\r\n");
+    $ask($reader, 'GET', '/check', ['path' => 'logs/latest.log']);
+    $is('a web page instead of the program is named', "The program file \u{2068}bungeecord.jar\u{2069} is a web page", $json('found.0.title'));
+    $is('and the way out', true, str_contains((string) $json('found.0.do'), 'Versions'));
+    $write('/bungeecord.jar', "PK\x03\x04cut off");
+    $ask($reader, 'GET', '/check', ['path' => 'logs/latest.log']);
+    $is('a cut off jar stays damaged', "The program file \u{2068}bungeecord.jar\u{2069} is damaged", $json('found.0.title'));
+
     // Settings are checked.
     $owner = $person('owner');
     $save = fn (array $values): int => $send('PATCH', '/api/admin/extensions/logs/settings', $owner, ['settings' => $values]);

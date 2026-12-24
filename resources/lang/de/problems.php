@@ -50,6 +50,11 @@ return [
         'title' => 'Die Programmdatei :file ist beschädigt',
         'do' => 'Der Download wurde wohl abgebrochen. Lösche die Datei und lade sie noch einmal.',
     ],
+    'jar-web' => [
+        'title' => 'Die Programmdatei :file ist eine Webseite',
+        'do' => 'Die Download-Adresse des Eggs hat mit einer Webseite geantwortet, und diese wurde statt des Programms gespeichert. Wählen Sie Software und Version auf der Seite Versions, die das Programm selbst holt. Ein Administrator muss das Egg korrigieren, sonst speichert eine Neuinstallation wieder dieselbe Seite.',
+        'do_alone' => 'Ein Administrator muss die Download-Adresse des Eggs korrigieren. Eine Neuinstallation davor speichert wieder dieselbe Seite.',
+    ],
     'jar-no-program' => [
         'title' => ':file ist kein Programm, das man starten kann',
         'do' => 'Oft ist das ein Plugin, eine Mod oder ein Installer. Trage auf der Seite Start die Datei des Servers selbst ein.',

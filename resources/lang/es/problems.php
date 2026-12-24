@@ -50,6 +50,11 @@ return [
         'title' => 'El archivo del programa :file está dañado',
         'do' => 'Es probable que la descarga se cortara. Borra el archivo y descárgalo otra vez.',
     ],
+    'jar-web' => [
+        'title' => 'El archivo del programa :file es una página web',
+        'do' => 'La dirección de descarga del egg respondió con una página web, que se guardó en lugar del programa. Elige el software y la versión en la página Versions, que descarga ella misma el programa. Un administrador tiene que corregir el egg; si no, reinstalar guarda la misma página.',
+        'do_alone' => 'Un administrador tiene que corregir la dirección de descarga del egg. Reinstalar antes de eso guarda la misma página.',
+    ],
     'jar-no-program' => [
         'title' => ':file no es un programa que se pueda iniciar',
         'do' => 'Suele ser un plugin, un mod o un instalador. Escribe en la página Inicio el archivo del propio servidor.',

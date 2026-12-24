@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Cache;
 use Pterodactyl\Contracts\Servers\ReadsServerLogs;
 use Pterodactyl\Facades\Activity;
 use Pterodactyl\Models\Server;
+use Pterodactyl\Services\Daemon\DaemonConnection;
+use Pterodactyl\Services\Extensions\ExtensionRepository;
 use Throwable;
 
 /** Finding, reading and looking for known problems. Everything here needs the panel's rights to see and to read files. */
@@ -107,6 +109,8 @@ final readonly class LogsController
             }
         }
 
+        $found = array_map(fn (array $one): array => $this->orWebPage($server, $one), $found);
+
         return $this->plain(['found' => $this->once($found), 'errors' => array_slice($errors, -3), 'looked' => $looked, 'slow' => array_keys($known->slow), 'early' => $known->early]);
     }
 
@@ -157,6 +161,34 @@ final readonly class LogsController
         }
 
         return $path;
+    }
+
+    /**
+     * Java calls every file it cannot open damaged. One that begins with HTML is a web page saved instead of the program:
+     * downloading it again the same way brings the same page, so that is said, with the way out.
+     *
+     * @param  array<string, mixed>  $found
+     * @return array<string, mixed>
+     */
+    private function orWebPage(Server $server, array $found): array
+    {
+        if ($found['id'] !== 'jar-broken' || preg_match('/Invalid or corrupt jarfile (?<file>[^\/\\\\]\S*?)\s*$/', (string) ($found['line'] ?? ''), $at) !== 1 || str_contains($at['file'], '..')) {
+            return $found;
+        }
+        $begins = rescue(function () use ($server, $at): string {
+            $body = DaemonConnection::forNode($server->node)->request('GET', "/api/servers/$server->uuid/files/contents", ['query' => ['file' => '/'.$at['file']], 'stream' => true])->toPsrResponse()->getBody();
+            $head = $body->read(512);
+            $body->close();
+
+            return $head;
+        }, '', false);
+        if (preg_match('/^(\xEF\xBB\xBF)?\s*<(!doctype html|html|head)\b/i', $begins) !== 1) {
+            return $found;
+        }
+        $with = app(ExtensionRepository::class)->discovered()->has('versions');
+        $values = ['file' => "\u{2068}{$at['file']}\u{2069}"];
+
+        return ['title' => (string) trans('ext-logs::problems.jar-web.title', $values), 'do' => (string) trans('ext-logs::problems.jar-web.'.($with ? 'do' : 'do_alone'))] + $found;
     }
 
     private function may(Request $request, Server $server): void

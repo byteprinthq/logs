@@ -95,7 +95,7 @@ final class Cleaner
         $text = $this->swap('~(?:sv_setsteamaccount|sv_licenseKey|steam_webApiKey|rcon_password|rcon\.password|sv_password|--(?:accessToken|token|password))["\']?\s+["\']?\K'.self::OUT.'[^\s"\']{3,}~i', 'token', $text);
 
         $text = $this->swap('~(?<![\w.+-])[\w.+-]{1,64}@(?:[\w-]+\.)+[A-Za-z]{2,24}\b~u', 'email', $text);
-        $text = $this->swap('~(?<![\w.])(?<![Vv]ersion )(?<![Vv]ersion ")(?<![Vv]ersion: )(?!127\.|0\.0\.0\.0|255\.255\.255\.)(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\w]|\.\d|[\w.-]*\.jar)~', 'address', $text);
+        $text = $this->swap('~(?<![\w.])(?<![Vv]ersion )(?<![Vv]ersion ")(?<![Vv]ersion: )(?!127\.|0\.0\.0\.0|255\.255\.255\.)(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\w]|\.\d|\+\d|[\w.-]*\.jar)~', 'address', $text);
         $text = preg_replace_callback('~(?<![\w:.])(?=[0-9a-fA-F:]{0,40}\d)(?:[0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}(?![\w:])~', function (array $found): string {
             return $found[0] !== '::1' && filter_var($found[0], FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false ? $this->mark('address', $found[0]) : $found[0];
         }, $text) ?? throw new Refused('not_cleaned', 422);

@@ -50,6 +50,11 @@ return [
         'title' => 'The program file :file is damaged',
         'do' => 'The download was probably cut off. Delete the file and download it again.',
     ],
+    'jar-web' => [
+        'title' => 'The program file :file is a web page',
+        'do' => 'The download address of the egg answered with a web page, and it was saved instead of the program. Choose the software and version on the page Versions, which fetches the program itself. An administrator has to correct the egg, or installing again saves the same page.',
+        'do_alone' => 'An administrator has to correct the download address of the egg. Installing again before that saves the same page.',
+    ],
     'jar-no-program' => [
         'title' => ':file is not a program that can be started',
         'do' => 'This is often a plugin, a mod or an installer. Enter the file of the server itself on the page Startup.',

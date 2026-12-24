@@ -37,5 +37,8 @@
 ["password=\"never closed and long", "password=\"[password 1]"],
 ["/root/server/logs and /home/root/x", "/[home 1]/server/logs and /home/[home 1]/x"],
 ["pass: hunter2, bypass: hunter2", "pass: [password 1], bypass: hunter2"],
-["password abc123def", "password [password 1]"]
+["password abc123def", "password [password 1]"],
+    ["OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)", "OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)"],
+    ["Running Java 25 (OpenJDK 64-Bit Server VM 25.0.5.1+2-LTS; Eclipse Adoptium Temurin-25.0.5.1+2)", "Running Java 25 (OpenJDK 64-Bit Server VM 25.0.5.1+2-LTS; Eclipse Adoptium Temurin-25.0.5.1+2)"],
+    ["from 203.0.113.7 +2 more", "from [address 1] +2 more"]
 ]

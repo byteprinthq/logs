@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- A program file that is a web page saved by mistake is named as that, with the way out, instead of "damaged, download it again"
+- A shared log keeps Java version numbers such as 25.0.5.1+2 as they are written; they were hidden as if they were addresses
+
 ## 1.0.0
 
 - A plugin that cannot be loaded is also recognised as Paper 26.4 writes it.
