@@ -2,6 +2,8 @@
 
 Find out in a minute why a server does not run.
 
+Made by [Zrzur](https://zrzur.com), part of [Byteprint](https://github.com/byteprinthq): extensions and a new look for Pterodactyl v2.
+
 ![The Logs page: what went wrong, above the log itself](art/page.webp)
 
 ## What you get
@@ -201,11 +203,14 @@ No file of a server was changed. Links stop working at once. The table `logsx_sh
 Tests: `node tests/log.test.mjs`. `tests/unit.php` and `tests/panel.php` run inside a test panel, their first lines say how; the second one makes a server of its own on
 a real node and deletes it again. `python tests/write.py <folder> 300` writes logs to try, one of them with 300 MB.
 
-By Zrzur.
+## Made by Zrzur
+
+This is part of [Byteprint](https://github.com/byteprinthq), a volunteer project by [Zrzur](https://zrzur.com), the open-source group chat for friends and communities.
+Questions and wishes: the issues here, or the [Zrzur server](https://zrzur.cc/zrzur).
 
 ## Licence
 
-[PolyForm Perimeter 1.0.0](LICENSE). Copyright (c) 2026 Zrzur. In plain words (the licence itself is what counts):
+[PolyForm Perimeter 1.0.0](LICENSE). Copyright (c) 2026 [Zrzur](https://zrzur.com). In plain words (the licence itself is what counts):
 
 - You may use it for free, also on a panel you earn money with.
 - You may read the code, change it for yourself, and send changes back.
