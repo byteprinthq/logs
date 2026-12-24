@@ -1,0 +1,22 @@
+[12:00:00] [ServerMain/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, name=PROD]
+[12:00:01] [Server thread/INFO]: Starting minecraft server version 26.4.1
+[12:00:01] [Server thread/INFO]: Loading properties
+[12:00:02] [Server thread/INFO]: Starting Minecraft server on *:25565
+[12:00:03] [Server thread/INFO]: Preparing level "world"
+[12:00:05] [Server thread/INFO]: Done (4.512s)! For help, type "help"
+[12:01:00] [User Authenticator #1/INFO]: UUID of player Steve is 069a79f4-44e9-4726-a5be-fca90e38aaf5
+[12:01:00] [Server thread/INFO]: Steve joined the game
+[12:01:20] [Server thread/INFO]: <Steve> my game crashed with java.lang.OutOfMemoryError yesterday
+[12:01:21] [Server thread/INFO]: <Steve> Failed to bind to port, what is that?
+[12:01:22] [Async Chat Thread - #1/INFO]: <Alex> the disk is full of cats, Permission denied haha
+[12:01:30] [Server thread/INFO]: Steve lost connection: Disconnected
+[12:01:40] [Server thread/INFO]: Alex lost connection: Timed out
+[12:02:00] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2034ms or 40 ticks behind
+[12:03:00] [Server thread/INFO]: [WorldEdit] Loading server plugin WorldEdit v7.4.0
+[12:04:00] [Server thread/INFO]: Stopping the server
+Loaded plugin Kits v4.4.9 by k1lly0u
+L 12/23/2026 - 12:00:00: "Bob<2><[U:1:1234]><Red>" connected, address "203.0.113.7:27005"
+Redirecting stderr to '/home/container/Steam/logs/stderr.txt'
+[2026-12-23 12:00:00] Checking for available updates...
+npm warn deprecated inflight@1.0.6: This module is not supported
+[      resources] Started resource mapmanager

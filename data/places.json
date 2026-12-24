@@ -1,0 +1,17 @@
+{
+  "logs": [
+    "logs/*.log", "logs/*.log.gz", "logs/*.txt", "logs/*/*.log",
+    "*.log", "*.log.gz", "proxy.log.*", "output_log*.txt",
+    "oxide/logs/*.txt", "carbon/logs/*.log", "carbon/logs/*.txt", "RustDedicated_Data/output_log.txt",
+    "csgo/logs/*.log", "cstrike/logs/*.log", "tf/logs/*.log", "garrysmod/logs/*.log", "garrysmod/console.log", "left4dead2/logs/*.log", "hl2mp/logs/*.log", "dod/logs/*.log",
+    "csgo/console.log", "cstrike/console.log", "tf/console.log", "game/csgo/logs/*.log", "game/csgo/console.log",
+    "csgo/addons/sourcemod/logs/*.log", "cstrike/addons/sourcemod/logs/*.log", "tf/addons/sourcemod/logs/*.log", "left4dead2/addons/sourcemod/logs/*.log",
+    "game/csgo/addons/counterstrikesharp/logs/*.txt",
+    "txData/*/logs/*.log", "server-data/logs/*.log",
+    "ShooterGame/Saved/Logs/*.log", "Pal/Saved/Logs/*.log", "Saved/Logs/*.log",
+    ".npm/_logs/*.log", ".pm2/logs/*.log", "log/*.log", "log/*.txt"
+  ],
+  "crashes": [
+    "crash-reports/*.txt", "hs_err_pid*.log", "crash_*.dmp.txt", "crashes/*.log", "crashes/*.txt", "logs/crash*.txt", "logs/crash*.log"
+  ]
+}

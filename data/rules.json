@@ -1,0 +1,1136 @@
+{
+  "starts": [
+    "Starting minecraft server version",
+    "Loading Oxide Core v",
+    "Checking server disk space usage, this could take a few seconds"
+  ],
+  "ready": [
+    "Done \\(\\d+[.,]\\d+s\\)!",
+    "Server startup complete"
+  ],
+  "rules": [
+    {
+      "id": "port-taken",
+      "level": "stop",
+      "has": [
+        "FAILED TO BIND TO PORT",
+        "Address already in use",
+        "EADDRINUSE",
+        "address already in use",
+        "Couldn't allocate dedicated server IP port"
+      ],
+      "match": "FAILED TO BIND TO PORT|[Aa]ddress already in use|EADDRINUSE|Couldn't allocate dedicated server IP port",
+      "test": [
+        "[12:00:03] [Server thread/WARN]: **** FAILED TO BIND TO PORT!",
+        "java.net.BindException: Address already in use",
+        "Error: listen EADDRINUSE: address already in use 0.0.0.0:3000",
+        "Couldn't allocate dedicated server IP port 27015."
+      ],
+      "not": [
+        "[12:00:03] [Server thread/INFO]: Starting Minecraft server on *:25565"
+      ]
+    },
+    {
+      "id": "address-wrong",
+      "level": "stop",
+      "has": [
+        "Cannot assign requested address",
+        "EADDRNOTAVAIL"
+      ],
+      "match": "Cannot assign requested address|EADDRNOTAVAIL",
+      "test": [
+        "java.net.BindException: Cannot assign requested address",
+        "Error: listen EADDRNOTAVAIL: address not available 203.0.113.9:3000"
+      ],
+      "not": [
+        "java.net.BindException: Address already in use"
+      ]
+    },
+    {
+      "id": "memory-java",
+      "level": "stop",
+      "has": [
+        "Java heap space",
+        "GC overhead limit exceeded"
+      ],
+      "match": "OutOfMemoryError: (?:Java heap space|GC overhead limit exceeded)",
+      "test": [
+        "java.lang.OutOfMemoryError: Java heap space",
+        "java.lang.OutOfMemoryError: GC overhead limit exceeded"
+      ],
+      "not": [
+        "java.lang.OutOfMemoryError: Metaspace"
+      ]
+    },
+    {
+      "id": "memory-metaspace",
+      "level": "stop",
+      "has": [
+        "Metaspace",
+        "Compressed class space"
+      ],
+      "match": "OutOfMemoryError: (?:Metaspace|Compressed class space)",
+      "test": [
+        "java.lang.OutOfMemoryError: Metaspace"
+      ],
+      "not": [
+        "java.lang.OutOfMemoryError: Java heap space"
+      ]
+    },
+    {
+      "id": "memory-threads",
+      "level": "stop",
+      "has": [
+        "native thread"
+      ],
+      "match": "OutOfMemoryError: unable to create (?:new )?native thread",
+      "test": [
+        "java.lang.OutOfMemoryError: unable to create new native thread",
+        "java.lang.OutOfMemoryError: unable to create native thread: possibly out of memory or process/resource limits reached"
+      ],
+      "not": [
+        "Started native thread pool"
+      ]
+    },
+    {
+      "id": "memory-start",
+      "level": "stop",
+      "has": [
+        "Could not reserve enough space",
+        "insufficient memory for the Java Runtime Environment"
+      ],
+      "match": "Could not reserve enough space for|insufficient memory for the Java Runtime Environment",
+      "test": [
+        "Could not reserve enough space for 8388608KB object heap",
+        "# There is insufficient memory for the Java Runtime Environment to continue."
+      ],
+      "not": [
+        "java.lang.OutOfMemoryError: Java heap space"
+      ]
+    },
+    {
+      "id": "memory-killed",
+      "level": "stop",
+      "has": [
+        "Out of memory: true"
+      ],
+      "match": "Out of memory: true",
+      "test": [
+        "[Pterodactyl Daemon]: Out of memory: true"
+      ],
+      "not": [
+        "[Pterodactyl Daemon]: Out of memory: false"
+      ]
+    },
+    {
+      "id": "java-flag",
+      "level": "stop",
+      "has": [
+        "Unrecognized VM option",
+        "Unrecognized option:"
+      ],
+      "match": "Unrecognized (?:VM option '|option: )(?<flag>[^'\\s]+)",
+      "test": [
+        "Unrecognized VM option 'UseConcMarkSweepGC'",
+        "Unrecognized option: --nogui"
+      ],
+      "not": [
+        "Unrecognized key motd2"
+      ]
+    },
+    {
+      "id": "java-old",
+      "level": "stop",
+      "has": [
+        "class file version"
+      ],
+      "match": "compiled by a more recent version of the Java Runtime \\(class file version (?<need>\\d+)\\.\\d+\\), this version of the Java Runtime only recognizes class file versions up to (?<have>\\d+)",
+      "minus": {
+        "need": 44,
+        "have": 44
+      },
+      "test": [
+        "Exception in thread \"main\" java.lang.UnsupportedClassVersionError: org/bukkit/craftbukkit/Main has been compiled by a more recent version of the Java Runtime (class file version 65.0), this version of the Java Runtime only recognizes class file versions up to 61.0"
+      ],
+      "not": [
+        "Reading class file version table"
+      ]
+    },
+    {
+      "id": "java-new",
+      "level": "stop",
+      "has": [
+        "Unsupported Java detected"
+      ],
+      "match": "Unsupported Java detected \\((?<have>[\\w.+-]+)\\)\\. Only up to Java (?<need>\\d+) is supported",
+      "test": [
+        "Unsupported Java detected (61.0). Only up to Java 16 is supported."
+      ],
+      "not": [
+        "Unsupported Java detected (21-ea), but the check was skipped. Proceed with caution! "
+      ]
+    },
+    {
+      "id": "jar-missing",
+      "level": "stop",
+      "has": [
+        "Unable to access jarfile"
+      ],
+      "match": "Unable to access jarfile (?<file>.+?)\\s*$",
+      "test": [
+        "Error: Unable to access jarfile server.jar"
+      ],
+      "not": [
+        "Loading server.jar"
+      ]
+    },
+    {
+      "id": "jar-broken",
+      "level": "stop",
+      "has": [
+        "Invalid or corrupt jarfile"
+      ],
+      "match": "Invalid or corrupt jarfile (?<file>.+?)\\s*$",
+      "test": [
+        "Error: Invalid or corrupt jarfile server.jar"
+      ],
+      "not": [
+        "Corrupt chunk found"
+      ]
+    },
+    {
+      "id": "jar-no-program",
+      "level": "stop",
+      "has": [
+        "no main manifest attribute"
+      ],
+      "match": "no main manifest attribute, in (?<file>.+?)\\s*$",
+      "test": [
+        "no main manifest attribute, in server.jar"
+      ],
+      "not": [
+        "Reading manifest of server.jar"
+      ]
+    },
+    {
+      "id": "java-crash",
+      "level": "stop",
+      "has": [
+        "fatal error has been detected by the Java Runtime"
+      ],
+      "match": "fatal error has been detected by the Java Runtime Environment",
+      "test": [
+        "# A fatal error has been detected by the Java Runtime Environment:"
+      ],
+      "not": [
+        "A fatal error happened in the shop plugin"
+      ]
+    },
+    {
+      "id": "eula",
+      "level": "stop",
+      "has": [
+        "agree to the EULA"
+      ],
+      "match": "You need to agree to the EULA in order to run the server",
+      "test": [
+        "[12:00:01] [ServerMain/INFO]: You need to agree to the EULA in order to run the server. Go to eula.txt for more info."
+      ],
+      "not": [
+        "By starting you agree to the EULA"
+      ]
+    },
+    {
+      "id": "world-locked",
+      "level": "stop",
+      "has": [
+        "session.lock",
+        "LockException"
+      ],
+      "match": "DirectoryLock\\$LockException|session\\.lock: already locked",
+      "test": [
+        "net.minecraft.util.DirectoryLock$LockException: /home/container/./world/session.lock: already locked (possibly by other Minecraft instance?)"
+      ],
+      "not": [
+        "Deleting old session.lock"
+      ]
+    },
+    {
+      "id": "world-newer",
+      "level": "problem",
+      "has": [
+        "saved with newer version of minecraft"
+      ],
+      "match": "attempted to load chunk saved with newer version of minecraft! (?<saved>\\d+) > (?<have>\\d+)",
+      "test": [
+        "java.lang.RuntimeException: Server attempted to load chunk saved with newer version of minecraft! 3465 > 3337"
+      ],
+      "not": [
+        "Loading chunk 12, 3"
+      ]
+    },
+    {
+      "id": "world-broken",
+      "level": "problem",
+      "has": [
+        "level.dat",
+        "is in the wrong location; relocating"
+      ],
+      "match": "(?:Exception reading|Failed to load|Couldn't load) .*level\\.dat|Chunk file at \\[-?\\d+, ?-?\\d+\\] is in the wrong location; relocating",
+      "test": [
+        "[12:00:02] [ServerMain/ERROR]: Exception reading ./world/level.dat",
+        "[12:10:02] [Server thread/ERROR]: Chunk file at [12, -4] is in the wrong location; relocating. (Expected [12, -4], got [13, -4])"
+      ],
+      "not": [
+        "[12:00:02] [Server thread/INFO]: Saving level.dat"
+      ]
+    },
+    {
+      "id": "datapack",
+      "level": "stop",
+      "has": [
+        "Failed to load datapacks, can't proceed"
+      ],
+      "match": "Failed to load datapacks, can't proceed with server load",
+      "test": [
+        "[12:00:02] [ServerMain/WARN]: Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode"
+      ],
+      "not": [
+        "Loaded 3 datapacks"
+      ]
+    },
+    {
+      "id": "watchdog",
+      "level": "stop",
+      "has": [
+        "The server has stopped responding!",
+        "server will forcibly shutdown"
+      ],
+      "match": "The server has stopped responding!|Considering it to be crashed, server will forcibly shutdown",
+      "test": [
+        "[12:00:00] [Paper Watchdog Thread/ERROR]: The server has stopped responding! This is (probably) not a Paper bug.",
+        "[12:00:00] [Server Watchdog/FATAL]: Considering it to be crashed, server will forcibly shutdown."
+      ],
+      "not": [
+        "[12:00:00] [Server thread/INFO]: Server is responding"
+      ]
+    },
+    {
+      "id": "too-slow",
+      "level": "hint",
+      "has": [
+        "Can't keep up!"
+      ],
+      "match": "Can't keep up! Is the server overloaded\\? Running (?<ms>\\d+)ms or (?<ticks>\\d+) ticks behind",
+      "times": 3,
+      "test": [
+        "[12:00:00] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 5038ms or 100 ticks behind"
+      ],
+      "not": [
+        "[12:00:00] [Server thread/INFO]: Alma: I cannot keep up"
+      ]
+    },
+    {
+      "id": "plugin-twice",
+      "level": "problem",
+      "has": [
+        "Ambiguous plugin name"
+      ],
+      "match": "Ambiguous plugin name [`'](?<plugin>[^'`]+)' for files [`'](?<first>[^'`]+)' and [`'](?<second>[^'`]+)'",
+      "test": [
+        "[12:00:02] [ServerMain/ERROR]: [ModernPluginLoadingStrategy] Ambiguous plugin name 'Homes' for files 'plugins/Homes-1.2.jar' and 'plugins/Homes-1.3.jar' in 'plugins'"
+      ],
+      "not": [
+        "[12:00:02] [Server thread/INFO]: [Homes] Enabling Homes v1.3"
+      ]
+    },
+    {
+      "id": "plugin-needs",
+      "level": "problem",
+      "has": [
+        "missing dependency plugins"
+      ],
+      "match": "Unknown\\/missing dependency plugins: \\[(?<missing>[^\\]]+)\\]\\. Please download and install these plugins to run '(?<plugin>[^']+)'",
+      "test": [
+        "org.bukkit.plugin.UnknownDependencyException: Unknown/missing dependency plugins: [Vault]. Please download and install these plugins to run 'Shop'."
+      ],
+      "not": [
+        "Loaded dependency plugins: [Vault]"
+      ]
+    },
+    {
+      "id": "plugin-circle",
+      "level": "problem",
+      "has": [
+        "Circular plugin loading detected"
+      ],
+      "match": "Circular plugin loading detected!",
+      "test": [
+        "[12:00:02] [ServerMain/ERROR]: [SimpleProviderStorage] Circular plugin loading detected!"
+      ],
+      "not": [
+        "Loading plugins"
+      ]
+    },
+    {
+      "id": "plugin-no-info",
+      "level": "problem",
+      "has": [
+        "plugin.yml"
+      ],
+      "match": "Jar does not contain plugin\\.yml|InvalidDescriptionException: Invalid plugin\\.yml",
+      "test": [
+        "org.bukkit.plugin.InvalidDescriptionException: Invalid plugin.yml",
+        "Caused by: java.io.FileNotFoundException: Jar does not contain plugin.yml"
+      ],
+      "not": [
+        "Reading plugin.yml of Shop"
+      ]
+    },
+    {
+      "id": "plugin-api",
+      "level": "problem",
+      "has": [
+        "Unsupported API version"
+      ],
+      "match": "Unsupported API version (?<version>[\\d.]+)",
+      "test": [
+        "org.bukkit.plugin.InvalidPluginException: Unsupported API version 1.21.4"
+      ],
+      "not": [
+        "API version 1.21.4"
+      ]
+    },
+    {
+      "id": "plugin-java",
+      "level": "problem",
+      "has": [
+        "Could not load '",
+        "Could not load plugin '"
+      ],
+      "match": "Could not load (?:plugin )?'(?:plugins\\/)?(?<file>[^']+\\.jar)' in ",
+      "covered": [
+        "plugin-needs",
+        "plugin-api",
+        "plugin-no-info",
+        "java-old"
+      ],
+      "cause": true,
+      "test": [
+        "[12:00:02] [ServerMain/ERROR]: [DirectoryProviderSource] Could not load 'plugins/Shop-2.0.jar' in 'plugins'",
+        "[23:56:48 ERROR]: [ModernPluginLoadingStrategy] Could not load plugin 'Broken.jar' in folder 'plugins'"
+      ],
+      "not": [
+        "Could not load the shop of Alma"
+      ]
+    },
+    {
+      "id": "plugin-start",
+      "level": "problem",
+      "has": [
+        "while enabling"
+      ],
+      "match": "Error occurred (?:\\(in the plugin loader\\) )?while enabling (?<plugin>\\S+)(?: v?(?<version>\\S+))? \\(Is it up to date\\?\\)",
+      "cause": true,
+      "test": [
+        "[12:00:05] [Server thread/ERROR]: Error occurred while enabling Shop v2.0 (Is it up to date?)"
+      ],
+      "not": [
+        "[12:00:05] [Server thread/INFO]: [Shop] Enabling Shop v2.0"
+      ]
+    },
+    {
+      "id": "plugin-event",
+      "level": "problem",
+      "has": [
+        "Could not pass event"
+      ],
+      "match": "Could not pass event (?<event>\\S+) to (?<plugin>\\S+)",
+      "cause": true,
+      "test": [
+        "[12:03:05] [Server thread/ERROR]: Could not pass event PlayerJoinEvent to Shop v2.0"
+      ],
+      "not": [
+        "[12:03:05] [Server thread/INFO]: Alma joined the game"
+      ]
+    },
+    {
+      "id": "plugin-command",
+      "level": "problem",
+      "has": [
+        "executing command"
+      ],
+      "match": "(?:Unhandled exception|Exception) executing command '(?<command>[^']+)' in plugin (?<plugin>\\S+)",
+      "cause": true,
+      "test": [
+        "org.bukkit.command.CommandException: Unhandled exception executing command 'shop' in plugin Shop v2.0"
+      ],
+      "not": [
+        "[12:03:05] [Server thread/INFO]: Alma issued server command: /shop"
+      ]
+    },
+    {
+      "id": "plugin-task",
+      "level": "problem",
+      "has": [
+        "generated an exception"
+      ],
+      "match": "Task #\\d+ for (?<plugin>\\S+)(?: v?\\S+)? generated an exception",
+      "cause": true,
+      "test": [
+        "[12:03:05] [Server thread/WARN]: [Shop] Task #14 for Shop v2.0 generated an exception"
+      ],
+      "not": [
+        "Task #14 finished"
+      ]
+    },
+    {
+      "id": "plugin-old",
+      "level": "problem",
+      "has": [
+        "net/minecraft/server/v1_",
+        "org/bukkit/craftbukkit/v1_",
+        "net.minecraft.server.v1_",
+        "org.bukkit.craftbukkit.v1_"
+      ],
+      "match": "(?:NoClassDefFoundError|ClassNotFoundException): (?:net[\\/.]minecraft[\\/.]server|org[\\/.]bukkit[\\/.]craftbukkit)[\\/.]v(?<version>1_\\d+)_R\\d+",
+      "test": [
+        "java.lang.NoClassDefFoundError: org/bukkit/craftbukkit/v1_19_R3/entity/CraftPlayer"
+      ],
+      "not": [
+        "\tat org.bukkit.craftbukkit.v1_19_R3.CraftServer.enablePlugin(CraftServer.java:560) ~[paper-1.19.4.jar:?]"
+      ]
+    },
+    {
+      "id": "config-broken",
+      "level": "problem",
+      "has": [
+        "InvalidConfigurationException",
+        "Cannot load configuration from stream"
+      ],
+      "match": "InvalidConfigurationException: \\S|Cannot load configuration from stream",
+      "test": [
+        "org.bukkit.configuration.InvalidConfigurationException: while parsing a block mapping",
+        "Caused by: org.bukkit.configuration.InvalidConfigurationException: mapping values are not allowed here"
+      ],
+      "not": [
+        "Configuration loaded"
+      ]
+    },
+    {
+      "id": "mod-needs",
+      "level": "stop",
+      "has": [
+        "which is missing!"
+      ],
+      "match": "[Mm]od '(?<mod>[^']+)' \\([^)]+\\) \\S+ requires (?<need>.+?), which is missing!",
+      "test": [
+        "\t - Mod 'Sodium Extra' (sodium-extra) 0.5.4 requires any version of sodium, which is missing!"
+      ],
+      "not": [
+        " - Mod 'Lithium' (lithium) 0.11 recommends any version of phosphor, which is missing!"
+      ]
+    },
+    {
+      "id": "mod-wrong-version",
+      "level": "stop",
+      "has": [
+        "but only the wrong version"
+      ],
+      "match": "[Mm]od '(?<mod>[^']+)' \\([^)]+\\) \\S+ requires (?<need>.+?), but only the wrong versions? (?:is|are) present: (?<have>[^!]+)!",
+      "test": [
+        "\t - Mod 'Iris' (iris) 1.7.0 requires version 0.5.8 or later of sodium, but only the wrong version is present: 0.5.3!"
+      ],
+      "not": [
+        "Mod 'Iris' (iris) 1.7.0 loaded"
+      ]
+    },
+    {
+      "id": "mod-conflict",
+      "level": "stop",
+      "has": [
+        "is incompatible with"
+      ],
+      "match": "[Mm]od '(?<mod>[^']+)' \\([^)]+\\) \\S+ is incompatible with (?<other>.+?), yet ",
+      "test": [
+        "\t - Mod 'Lithium' (lithium) 0.11.2 is incompatible with any version of optifabric, yet a conflicting version is present: 1.13!"
+      ],
+      "not": [
+        "The new format is incompatible with the old one"
+      ]
+    },
+    {
+      "id": "mod-needs-forge",
+      "level": "stop",
+      "has": [
+        "Requested by:"
+      ],
+      "match": "Mod ID: '(?<need>[^']+)', Requested by: '(?<mod>[^']+)', Expected range: '(?<range>[^']*)', Actual version: '\\[MISSING\\]'",
+      "test": [
+        "\tMod ID: 'geckolib', Requested by: 'mowziesmobs', Expected range: '[4.2,)', Actual version: '[MISSING]'"
+      ],
+      "not": [
+        "\tMod ID: 'forge', Requested by: 'create', Expected range: '[47,)', Actual version: '43.2.0'"
+      ]
+    },
+    {
+      "id": "mod-wrong-forge",
+      "level": "stop",
+      "has": [
+        "Requested by:"
+      ],
+      "match": "Mod ID: '(?<need>[^']+)', Requested by: '(?<mod>[^']+)', Expected range: '(?<range>[^']*)', Actual version: '(?<have>[^'\\[]+)'",
+      "test": [
+        "\tMod ID: 'forge', Requested by: 'create', Expected range: '[47,)', Actual version: '43.2.0'"
+      ],
+      "not": [
+        "\tMod ID: 'geckolib', Requested by: 'mowziesmobs', Expected range: '[4.2,)', Actual version: '[MISSING]'"
+      ]
+    },
+    {
+      "id": "mod-twice",
+      "level": "stop",
+      "has": [
+        "is present in multiple files",
+        "Found duplicate mods"
+      ],
+      "match": "Found duplicate mods|is present in multiple files",
+      "test": [
+        "net.minecraftforge.fml.loading.moddiscovery.DuplicateModsFoundException: Found duplicate mods",
+        "Mod jei is present in multiple files: jei-15.jar, jei-16.jar"
+      ],
+      "not": [
+        "Found 14 mods"
+      ]
+    },
+    {
+      "id": "mod-client",
+      "level": "stop",
+      "has": [
+        "invalid dist DEDICATED_SERVER",
+        "in environment type SERVER"
+      ],
+      "match": "for invalid dist DEDICATED_SERVER|Cannot load class (?<class>\\S+) in environment type SERVER",
+      "test": [
+        "java.lang.RuntimeException: Attempted to load class net/minecraft/client/gui/screens/Screen for invalid dist DEDICATED_SERVER",
+        "java.lang.RuntimeException: Cannot load class net.minecraft.client.MinecraftClient in environment type SERVER"
+      ],
+      "not": [
+        "Environment type SERVER"
+      ]
+    },
+    {
+      "id": "mod-mixin",
+      "level": "problem",
+      "has": [
+        "Mixin apply for mod"
+      ],
+      "match": "Mixin apply for mod (?<mod>\\S+) failed",
+      "test": [
+        "[12:00:02] [main/ERROR]: Mixin apply for mod create failed create.mixins.json:ContraptionMixin -> net.minecraft.world.level.Level"
+      ],
+      "not": [
+        "Mixin config create.mixins.json applied"
+      ]
+    },
+    {
+      "id": "client-old",
+      "level": "hint",
+      "has": [
+        "Outdated client! Please use"
+      ],
+      "match": "Outdated client! Please use (?<version>[\\w.-]+)",
+      "test": [
+        "[12:05:00] [Server thread/INFO]: Disconnecting /203.0.113.7:51234: Outdated client! Please use 1.21.4"
+      ],
+      "not": [
+        "Please use the shop"
+      ]
+    },
+    {
+      "id": "client-new",
+      "level": "hint",
+      "has": [
+        "Outdated server! I'm still on"
+      ],
+      "match": "Outdated server! I'm still on (?<version>[\\w.-]+)",
+      "test": [
+        "[12:05:00] [Server thread/INFO]: Disconnecting /203.0.113.7:51234: Outdated server! I'm still on 1.20.1"
+      ],
+      "not": [
+        "Server is up to date"
+      ]
+    },
+    {
+      "id": "sign-in-service",
+      "level": "problem",
+      "has": [
+        "servers are unavailable"
+      ],
+      "match": "Couldn't verify username because servers are unavailable|[Aa]uthentication servers are (?:down|unavailable)",
+      "test": [
+        "[12:05:00] [User Authenticator #1/ERROR]: Couldn't verify username because servers are unavailable"
+      ],
+      "not": [
+        "Lobby servers are unavailable"
+      ]
+    },
+    {
+      "id": "proxy-bungee",
+      "level": "problem",
+      "has": [
+        "If you wish to use IP forwarding"
+      ],
+      "match": "If you wish to use IP forwarding, please enable it in your BungeeCord config as well!",
+      "test": [
+        "[12:05:00] [Server thread/INFO]: Disconnecting Alma: If you wish to use IP forwarding, please enable it in your BungeeCord config as well!"
+      ],
+      "not": [
+        "IP forwarding is on"
+      ]
+    },
+    {
+      "id": "proxy-velocity",
+      "level": "problem",
+      "has": [
+        "requires you to connect with Velocity"
+      ],
+      "match": "This server requires you to connect with Velocity\\.",
+      "test": [
+        "[12:05:00] [Server thread/INFO]: Disconnecting Alma: This server requires you to connect with Velocity."
+      ],
+      "not": [
+        "Velocity 3.4.0 started"
+      ]
+    },
+    {
+      "id": "disk-full",
+      "level": "stop",
+      "has": [
+        "No space left on device",
+        "Disk quota exceeded",
+        "ENOSPC",
+        "exceeding the assigned disk space limit"
+      ],
+      "match": "No space left on device|Disk quota exceeded|ENOSPC|exceeding the assigned disk space limit",
+      "test": [
+        "java.io.IOException: No space left on device",
+        "Server is exceeding the assigned disk space limit, stopping process now.",
+        "Error: ENOSPC: no space left on device, write"
+      ],
+      "not": [
+        "Free space: 20 GB"
+      ]
+    },
+    {
+      "id": "no-rights",
+      "level": "problem",
+      "has": [
+        "AccessDeniedException",
+        "Permission denied",
+        "EACCES"
+      ],
+      "match": "AccessDeniedException: (?<file>\\S+)|EACCES: permission denied, \\w+ '(?<file2>[^']+)'|(?<file3>(?=\\S*[.\\/])[\\w.\\/-]+)(?:: | \\()Permission denied(?! (?:for|\\(publickey))",
+      "test": [
+        "java.nio.file.AccessDeniedException: ./world/session.lock",
+        "Error: EACCES: permission denied, open '/home/container/data.json'",
+        "bash: ./start.sh: Permission denied",
+        "java.io.FileNotFoundException: plugins/Shop/config.yml (Permission denied)"
+      ],
+      "not": [
+        "Alma: Permission denied for /shop",
+        "Permission denied (publickey)"
+      ]
+    },
+    {
+      "id": "no-names",
+      "level": "problem",
+      "has": [
+        "UnknownHostException",
+        "Temporary failure in name resolution",
+        "EAI_AGAIN"
+      ],
+      "match": "UnknownHostException: (?<host>[\\w.-]+\\.[\\w-]+)|Temporary failure in name resolution|getaddrinfo EAI_AGAIN (?<host2>[\\w.-]+)",
+      "test": [
+        "java.net.UnknownHostException: api.example.com",
+        "curl: (6) Temporary failure in name resolution",
+        "Error: getaddrinfo EAI_AGAIN api.example.com"
+      ],
+      "not": [
+        "Resolved api.example.com"
+      ]
+    },
+    {
+      "id": "library-missing",
+      "level": "stop",
+      "has": [
+        "error while loading shared libraries"
+      ],
+      "match": "error while loading shared libraries: (?<file>[^:]+): cannot open shared object file",
+      "test": [
+        "./RustDedicated: error while loading shared libraries: libsqlite3.so.0: cannot open shared object file: No such file or directory"
+      ],
+      "not": [
+        "Loaded shared libraries"
+      ]
+    },
+    {
+      "id": "library-old",
+      "level": "stop",
+      "has": [
+        "' not found (required by"
+      ],
+      "match": "version [`'](?<version>GLIBC(?:XX)?_[\\d.]+)' not found",
+      "test": [
+        "./server: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.38' not found (required by ./server)"
+      ],
+      "not": [
+        "GLIBC_2.38 found"
+      ]
+    },
+    {
+      "id": "wrong-machine",
+      "level": "stop",
+      "has": [
+        "Exec format error"
+      ],
+      "match": "cannot execute(?: binary file)?: Exec format error|[Ee]xec format error",
+      "test": [
+        "bash: ./server: cannot execute binary file: Exec format error"
+      ],
+      "not": [
+        "Executing ./server"
+      ]
+    },
+    {
+      "id": "sqlite-busy",
+      "level": "problem",
+      "has": [
+        "SQLITE_BUSY"
+      ],
+      "match": "\\[?SQLITE_BUSY\\]?",
+      "test": [
+        "org.sqlite.SQLiteException: [SQLITE_BUSY] The database file is locked (database is locked)"
+      ],
+      "not": [
+        "SQLite ready"
+      ]
+    },
+    {
+      "id": "database-sign-in",
+      "level": "problem",
+      "has": [
+        "Access denied for user"
+      ],
+      "match": "Access denied for user '(?<user>[^']*)'@",
+      "test": [
+        "java.sql.SQLException: Access denied for user 'u4_shop'@'172.18.0.1' (using password: YES)"
+      ],
+      "not": [
+        "Access granted for user Alma"
+      ]
+    },
+    {
+      "id": "database-away",
+      "level": "problem",
+      "has": [
+        "Communications link failure",
+        "ECONNREFUSED"
+      ],
+      "match": "Communications link failure|ECONNREFUSED (?<at>[\\w.:-]+:(?:3306|5432|27017|6379))\\b",
+      "test": [
+        "com.mysql.cj.jdbc.exceptions.CommunicationsException: Communications link failure",
+        "Error: connect ECONNREFUSED 127.0.0.1:3306"
+      ],
+      "not": [
+        "Error: connect ECONNREFUSED 127.0.0.1:8080"
+      ]
+    },
+    {
+      "id": "database-many",
+      "level": "problem",
+      "has": [
+        "Too many connections"
+      ],
+      "match": "SQL.*Too many connections|ER_CON_COUNT_ERROR",
+      "test": [
+        "java.sql.SQLNonTransientConnectionException: Data source rejected establishment of connection,  message from server: \"Too many connections\""
+      ],
+      "not": [
+        "Alma was kicked: Too many connections from your address"
+      ]
+    },
+    {
+      "id": "steam-disk",
+      "level": "stop",
+      "has": [
+        "state is 0x202"
+      ],
+      "match": "App '(?<app>\\d+)' state is 0x202 after update job",
+      "test": [
+        "Error! App '258550' state is 0x202 after update job."
+      ],
+      "not": [
+        "Success! App '258550' fully installed."
+      ]
+    },
+    {
+      "id": "steam-failed",
+      "level": "stop",
+      "has": [
+        "after update job"
+      ],
+      "match": "App '(?<app>\\d+)' state is (?<code>0x(?!202 )[0-9a-fA-F]+) after update job",
+      "test": [
+        "Error! App '740' state is 0x6 after update job."
+      ],
+      "not": [
+        "Error! App '258550' state is 0x202 after update job."
+      ]
+    },
+    {
+      "id": "steam-sign-in",
+      "level": "stop",
+      "has": [
+        "(No subscription)"
+      ],
+      "match": "Failed to install app '(?<app>\\d+)' \\(No subscription\\)",
+      "test": [
+        "ERROR! Failed to install app '232330' (No subscription)"
+      ],
+      "not": [
+        "Success! App '232330' fully installed."
+      ]
+    },
+    {
+      "id": "source-map",
+      "level": "stop",
+      "has": [
+        "map load failed"
+      ],
+      "match": "map load failed: (?<map>\\S+) not found or invalid",
+      "test": [
+        "map load failed: de_harbour not found or invalid"
+      ],
+      "not": [
+        "Loading map \"de_harbour\""
+      ]
+    },
+    {
+      "id": "source-update",
+      "level": "problem",
+      "has": [
+        "restarted in order to receive the latest update"
+      ],
+      "match": "Your server needs to be restarted in order to receive the latest update",
+      "test": [
+        "Your server needs to be restarted in order to receive the latest update."
+      ],
+      "not": [
+        "Server restarted"
+      ]
+    },
+    {
+      "id": "source-token",
+      "level": "hint",
+      "has": [
+        "No Steam account token was specified"
+      ],
+      "match": "No Steam account token was specified",
+      "test": [
+        "*  No Steam account token was specified.                *"
+      ],
+      "not": [
+        "Logging in with a Steam account token"
+      ]
+    },
+    {
+      "id": "sourcemod-plugin",
+      "level": "problem",
+      "has": [
+        "[SM]"
+      ],
+      "match": "\\[SM\\] (?:Unable|Failed) to load plugin \"(?<plugin>[^\"]+)\": (?<why>.+?)\\.?\\s*$",
+      "test": [
+        "L 12/23/2026 - 12:00:00: [SM] Unable to load plugin \"shop.smx\": Could not find required plugin \"store\"",
+        "L 12/23/2026 - 12:00:00: [SM] Failed to load plugin \"old.smx\": Unable to open file."
+      ],
+      "not": [
+        "L 12/23/2026 - 12:00:00: [SM] Loaded plugin \"shop.smx\""
+      ]
+    },
+    {
+      "id": "umod-compile",
+      "level": "problem",
+      "has": [
+        "Error while compiling"
+      ],
+      "match": "Error while compiling:? '?(?<plugin>[\\w.-]+?)'?(?:\\.cs)?(?:\\(\\d+,\\d+\\))?: (?<why>.+?)\\s*$",
+      "test": [
+        "[Error] Error while compiling Shop: 'BasePlayer' does not contain a definition for 'GetInfo' | Line: 120, Pos: 34",
+        "Error while compiling: Clans.cs(1204,17): error CS1061: Type `BasePlayer' does not contain a definition for `net'"
+      ],
+      "not": [
+        "[Info] Shop and Kits were compiled successfully in 412ms"
+      ]
+    },
+    {
+      "id": "umod-needs",
+      "level": "problem",
+      "has": [
+        "plugin requires missing dependencies"
+      ],
+      "match": "(?<plugin>\\S+) plugin requires missing dependencies: (?<missing>.+?)\\s*$",
+      "test": [
+        "[Error] Shop plugin requires missing dependencies: Economics"
+      ],
+      "not": [
+        "[Info] Loaded plugin Shop v2.0.1 by Alma"
+      ]
+    },
+    {
+      "id": "umod-hook",
+      "level": "problem",
+      "has": [
+        "Failed to call hook '"
+      ],
+      "match": "Failed to call hook '(?<hook>[^']+)' on plugin '(?<plugin>\\S+)(?: v[^']*)?'",
+      "test": [
+        "[Error] Failed to call hook 'OnPlayerConnected' on plugin 'Shop v2.0.1' (NullReferenceException: Object reference not set to an instance of an object)"
+      ],
+      "not": [
+        "Calling 'OnServerSave' on 'Shop v2.0.1' took 120ms"
+      ]
+    },
+    {
+      "id": "umod-start",
+      "level": "problem",
+      "has": [
+        "Failed to initialize plugin '"
+      ],
+      "match": "Failed to initialize plugin '(?<plugin>\\S+)(?: v[^']*)?'",
+      "test": [
+        "[Error] Failed to initialize plugin 'Shop v2.0.1' (KeyNotFoundException: The given key was not present in the dictionary.)"
+      ],
+      "not": [
+        "[Info] Loaded plugin Shop v2.0.1 by Alma"
+      ]
+    },
+    {
+      "id": "fivem-key",
+      "level": "stop",
+      "has": [
+        "Could not authenticate server license key"
+      ],
+      "match": "Could not authenticate server license key",
+      "test": [
+        "Error: Could not authenticate server license key. Invalid key format"
+      ],
+      "not": [
+        "Server license key authentication succeeded. Welcome!"
+      ]
+    },
+    {
+      "id": "fivem-no-resource",
+      "level": "problem",
+      "has": [
+        "Couldn't find resource "
+      ],
+      "match": "Couldn't find resource (?!category )(?<resource>\\S+?)\\.(?:\\^7)?\\s*$",
+      "test": [
+        "^3Couldn't find resource shop.^7"
+      ],
+      "not": [
+        "^3Couldn't find resource category [local].^7"
+      ]
+    },
+    {
+      "id": "fivem-resource",
+      "level": "problem",
+      "has": [
+        "Couldn't start resource "
+      ],
+      "match": "Couldn't start resource (?<resource>\\S+?)\\.(?:\\^7)?\\s*$",
+      "test": [
+        "^3Couldn't start resource shop.^7"
+      ],
+      "not": [
+        "^2Started resource shop^7"
+      ]
+    },
+    {
+      "id": "fivem-script",
+      "level": "problem",
+      "has": [
+        "SCRIPT ERROR: @"
+      ],
+      "match": "SCRIPT ERROR: @(?<resource>[^\\/]+)\\/(?<file>[^:]+:\\d+): (?<why>.+?)(?:\\^7)?\\s*$",
+      "test": [
+        "^1SCRIPT ERROR: @shop/server/main.lua:12: attempt to index a nil value (global 'ESX')^7"
+      ],
+      "not": [
+        "SCRIPT WARNING: @shop/server/main.lua"
+      ]
+    },
+    {
+      "id": "node-module",
+      "level": "stop",
+      "has": [
+        "Cannot find module '"
+      ],
+      "match": "Cannot find module '(?<module>[^']+)'",
+      "test": [
+        "Error: Cannot find module 'discord.js'"
+      ],
+      "not": [
+        "Found module discord.js"
+      ]
+    },
+    {
+      "id": "python-module",
+      "level": "stop",
+      "has": [
+        "No module named"
+      ],
+      "match": "(?:ModuleNotFoundError|ImportError): No module named '?(?<module>[\\w.]+)'?",
+      "test": [
+        "ModuleNotFoundError: No module named 'discord'"
+      ],
+      "not": [
+        "Module discord loaded"
+      ]
+    },
+    {
+      "id": "bot-token",
+      "level": "stop",
+      "has": [
+        "An invalid token was provided",
+        "Improper token has been passed"
+      ],
+      "match": "An invalid token was provided|Improper token has been passed",
+      "test": [
+        "Error [TokenInvalid]: An invalid token was provided.",
+        "discord.errors.LoginFailure: Improper token has been passed."
+      ],
+      "not": [
+        "Signed in with the token"
+      ]
+    },
+    {
+      "id": "bot-intents",
+      "level": "stop",
+      "has": [
+        "disallowed intents",
+        "privileged intents"
+      ],
+      "match": "Used disallowed intents|requesting privileged intents that have not been explicitly enabled",
+      "test": [
+        "Error: Used disallowed intents",
+        "discord.errors.PrivilegedIntentsRequired: Shard ID None is requesting privileged intents that have not been explicitly enabled in the developer portal."
+      ],
+      "not": [
+        "Intents: guilds, messages"
+      ]
+    }
+  ]
+}

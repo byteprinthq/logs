@@ -1,0 +1,286 @@
+[08:00:01] [ServerMain/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, name=PROD]
+[08:00:02] [ServerMain/INFO]: Loaded 1370 recipes
+[08:00:02] [ServerMain/INFO]: Loaded 1481 advancements
+[08:00:03] [Server thread/INFO]: Default game type: SURVIVAL
+[08:00:03] [Server thread/INFO]: Generating keypair
+[08:00:03] [Server thread/INFO]: Starting Minecraft server on *:25565
+[08:00:03] [Server thread/INFO]: Using epoll channel type
+[08:00:03] [Server thread/INFO]: Preparing level "world"
+[08:00:04] [Server thread/INFO]: Preparing start region for dimension minecraft:overworld
+[08:00:05] [Worker-Main-2/INFO]: Preparing spawn area: 47%
+[08:00:06] [Server thread/INFO]: Time elapsed: 2911 ms
+[08:00:06] [Server thread/INFO]: Done (5.214s)! For help, type "help"
+[08:01:10] [User Authenticator #1/INFO]: UUID of player Steve is 069a79f4-44e9-4726-a5be-fca90e38aaf5
+[08:01:11] [Server thread/INFO]: Steve joined the game
+[08:01:19] [Async Chat Thread - #0/INFO]: <Steve> does anyone know the secret of this place?
+[08:01:25] [Async Chat Thread - #0/INFO]: <Alex> the key is under the mat
+[08:01:30] [Async Chat Thread - #0/INFO]: <Alex> pass me the pickaxe please
+[08:01:33] [Async Chat Thread - #0/INFO]: <Steve> I forgot my password again
+[08:01:40] [Server thread/INFO]: Steve has made the advancement [Stone Age]
+[08:01:59] [Server thread/INFO]: Steve was slain by Zombie
+[08:02:00] [Server thread/INFO]: Steve lost connection: Disconnected
+[08:02:00] [Server thread/INFO]: Steve left the game
+[08:02:11] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2305ms or 46 ticks behind
+[08:02:15] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[08:02:16] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[08:02:17] [Server thread/INFO]: Stopping the server
+[08:02:17] [Server thread/INFO]: Stopping server
+[08:02:18] [Server thread/INFO]: [WorldEdit] Loading WorldEdit v7.3.9
+[08:02:18] [Server thread/INFO]: [WorldEdit] Got request to register class com.sk89q.worldedit.bukkit.BukkitServerInterface
+[08:02:19] [Server thread/INFO]: [LuckPerms] Loading configuration...
+[08:02:19] [Server thread/INFO]: [LuckPerms] Loading storage provider... [H2]
+[08:02:20] [Server thread/INFO]: [LuckPerms] Performing initial data load...
+[08:02:20] [Server thread/INFO]: [LuckPerms] Successfully enabled. (took 1893ms)
+[08:02:21] [Server thread/INFO]: [Vault] [Economy] Essentials Economy found: Waiting
+[08:02:21] [Server thread/INFO]: [Essentials] Using locale en
+[08:02:22] [Server thread/INFO]: [Essentials] Loaded 41345 items from items.json.
+[08:02:22] [Server thread/WARN]: [Essentials] Version mismatch! Please update Vault to the same version.
+[08:02:23] [Server thread/WARN]: Legacy plugin OldShop v1.2 does not specify an api-version.
+[08:02:23] [Server thread/ERROR]: Could not load 'plugins/Shop.jar' in folder 'plugins'
+[08:02:24] [Server thread/WARN]: Unknown recipe key: minecraft:suspicious_stew
+[08:02:24] [Server thread/WARN]: Missing key: options.sounds in language en_us
+[08:02:25] [Server thread/WARN]: No key layers in MapLike[{}]
+[08:02:25] [Server thread/ERROR]: Couldn't parse element ResourceKey[minecraft:loot_table / minecraft:blocks/stone]
+[08:02:26] [Server thread/INFO]: Registry key: minecraft:worldgen/biome
+[08:02:26] [Server thread/INFO]: key=value pairs read: 12
+[08:02:26] [Server thread/INFO]: key: jump, action: none
+[08:02:27] [Server thread/INFO]: Bound key: space to jump
+[08:02:27] [Server thread/INFO]: Key binding key: button4 is in use
+[08:02:28] [Server thread/INFO]: translation key: chat.type.advancement.task
+[08:02:28] [Server thread/INFO]: Primary key: chunk_section_12
+[08:02:28] [Server thread/INFO]: cache key: chunk-12-7
+[08:02:29] [Server thread/INFO]: Loaded key=stone_bricks
+[08:02:29] [Server thread/WARN]: Duplicate key: name
+[08:02:30] [Server thread/INFO]: Compass: north
+[08:02:30] [Server thread/INFO]: bypass=true for 2 groups
+[08:02:31] [Server thread/INFO]: Bypass: worldguard.region.bypass
+[08:02:31] [Server thread/INFO]: overpass: 12 blocks, underpass: 8 blocks
+[08:02:32] [Server thread/INFO]: Render pass 2 of 3
+[08:02:32] [Server thread/INFO]: Second pass finished
+[08:02:33] [Server thread/INFO]: 214 tests passed: all
+[08:02:33] [Server thread/INFO]: Online-mode is on, passwords are not needed
+[08:02:34] [Server thread/WARN]: No password is set for RCON, RCON is off
+[08:02:34] [Server thread/WARN]: No rcon password set in server.properties, rcon disabled!
+[08:02:35] [Server thread/INFO]: rcon password is not set
+[08:02:35] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[08:02:36] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[08:02:36] [Server thread/INFO]: RCON running on 0.0.0.0:25575
+[08:02:37] [Server thread/INFO]: Password protection is enabled
+[08:02:37] [Server thread/INFO]: The password must have at least 8 characters
+[08:02:38] [Server thread/INFO]: Password hashing takes 214 ms
+[08:02:38] [Server thread/INFO]: rcon password must be longer
+[08:02:39] [Server thread/INFO]: rcon password changed by an operator
+[08:02:39] [Server thread/INFO]: Tokens: 512, left: 100
+[08:02:40] [Server thread/INFO]: token: null
+[08:02:40] [Server thread/INFO]: token=none
+[08:02:41] [Server thread/INFO]: secret = true
+[08:02:41] [Server thread/INFO]: Session lock was taken by another process
+[08:02:42] [Server thread/INFO]: Sessions: 4 open
+[08:02:42] [Server thread/INFO]: Session started
+[08:02:43] [Server thread/INFO]: Autosave every 6000 ticks
+[08:02:43] [Server thread/INFO]: Seed: [-4172144997902289642]
+[08:02:44] [Server thread/INFO]: Teleported Alex to 12.5, 64.0, -200.5
+[08:02:44] [Server thread/INFO]: Set the time to 1000
+[08:02:45] [Server thread/INFO]: Set own game mode to Creative Mode
+[08:02:45] [Server thread/INFO]: Gave 64 [Stone] to Alex
+[08:02:46] [Server thread/INFO]: There are 0 of a max of 20 players online:
+[08:02:46] [Server thread/INFO]: Reloading!
+[08:02:47] [Server thread/INFO]: Changed the block at 1, 2, 3
+[08:02:47] [Server thread/INFO]: Villager Villager['Villager'/214, l='ServerLevel[world]', x=1.50, y=64.00, z=2.50] died
+[08:02:48] [Craft Scheduler Thread - 3/INFO]: [ViaVersion] You are running a newer version of Paper
+[08:02:48] [Craft Scheduler Thread - 3/WARN]: [Plugin] Update found: 2.4.1 (you have 2.3.10)
+[08:02:49] [Server thread/INFO]: This server is running Paper version 1.21.4-232-ver/1.21.4@12d8fe0 (Implementing API version 1.21.4-R0.1-SNAPSHOT)
+[08:02:49] [Server thread/INFO]: Checking version, please wait...
+[08:02:50] [Server thread/INFO]: Running Java 21 (OpenJDK 64-Bit Server VM 21.0.5+11-LTS; Eclipse Adoptium Temurin-21.0.5+11) on Linux 6.8.0-49-generic (amd64)
+[08:02:50] [Netty Epoll Server IO #3/ERROR]: Error receiving packet clientbound/minecraft:disconnect
+[08:02:51] [Server thread/WARN]: handleDisconnection() called twice
+[08:02:51] [Server thread/WARN]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e]
+[08:02:52] [Server thread/WARN]: The server attempted to load chunk [12, 7] saved with newer version
+[08:02:52] [Server thread/INFO]: Config file: /home/container/plugins/Shop/config.yml
+[08:02:53] [Server thread/INFO]: Library loaded: /home/container/libraries/com/google/guava/guava/33.3.1-jre/guava-33.3.1-jre.jar
+java.lang.IllegalStateException: Trying to access unbound value 'minecraft:test' from registry
+java.lang.NullPointerException: Cannot invoke "org.bukkit.World.getName()" because "world" is null
+	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:1163) ~[paper-1.21.4.jar:1.21.4-232-12d8fe0]
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?]
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:128) ~[?:?]
+	at org.example.security.PasswordEncoder.encode(PasswordEncoder.java:41) ~[?:?]
+	at org.example.auth.TokenStore.read(TokenStore.java:88) ~[?:?]
+	... 14 more
+Caused by: java.lang.ClassNotFoundException: com.example.api.KeyProvider
+Caused by: java.io.FileNotFoundException: config.yml (No such file or directory)
+Caused by: org.yaml.snakeyaml.error.YAMLException: found duplicate key: spawn
+ in 'reader', line 41, column 3:
+Exception in thread "main" java.lang.UnsupportedClassVersionError: org/bukkit/craftbukkit/Main has been compiled by a more recent version of the Java Runtime (class file version 65.0)
+SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+SyntaxError: Unexpected token } in JSON at position 214
+SyntaxError: Unexpected token 'export'
+SyntaxError: Invalid or unexpected token
+TypeError: Cannot read properties of undefined (reading 'token')
+TypeError: this.token is not a function
+ReferenceError: password is not defined
+Error: Cannot find module './config.json'
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1225:15)
+    at Object.<anonymous> (/home/container/index.js:12:15)
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [ '/home/container/index.js' ]
+Node.js v22.12.0
+npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory.
+npm notice New minor version of npm available! 10.9.0 -> 10.9.2
+added 214 packages, and audited 215 packages in 9s
+found 0 vulnerabilities
+Logged in as Helper#0412
+Ready! Serving 12 guilds
+(node:31) DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[nodemon] watching path(s): *.*
+[nodemon] starting `node index.js`
+GET /api/status 200 4.214 ms - 82
+GET /assets/index-4f3a9c1b.js 304 1.002 ms - -
+Listening on port 3000
+Server started at http://localhost:3000
+Connected to database in 41 ms
+Traceback (most recent call last):
+  File "/home/container/main.py", line 14, in <module>
+    client.run(os.environ["TOKEN"])
+KeyError: 'TOKEN'
+KeyError: 'password'
+ModuleNotFoundError: No module named 'discord'
+discord.errors.LoginFailure: Improper token has been passed.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+Requirement already satisfied: aiohttp in ./.local/lib/python3.12/site-packages (3.11.10)
+Successfully installed aiohttp-3.11.10 discord.py-2.4.0
+2026-12-10 21:14:02 INFO     discord.client logging in using static token
+2026-12-10 21:14:03 INFO     discord.gateway Shard ID None has connected to Gateway
+L 12/10/2026 - 21:14:02: Log file started (file "logs/L1210000.log") (game "/home/container/game/csgo") (version "1.40.4.8")
+L 12/10/2026 - 21:14:03: server_cvar: "mp_freezetime" "15"
+L 12/10/2026 - 21:14:03: World triggered "Round_Start"
+L 12/10/2026 - 21:14:09: Team "CT" scored "3" with "5" players
+L 12/10/2026 - 21:14:11: "Alex<3><[U:1:22202]><CT>" [12 64 200] killed "Bot<4><BOT><TERRORIST>" [1 2 3] with "ak47"
+Console initialized.
+Game.dll loaded for "Counter-Strike: Global Offensive"
+maxplayers set to 16
+Server is hibernating
+VAC secure mode is activated.
+Connection to Steam servers successful.
+Setting breakpad minidump AppID = 730
+SV:  Level loading started for 'de_dust2'
+CKeyValuesSystem: key count 412
+Could not find key "gamemode" in file gameinfo.txt
+exec: couldn't exec listip.cfg
+ConVarRef room_type doesn't point to an existing ConVar
+sv_password is empty, everybody may join
+hostname: My server
+players : 3 humans, 2 bots (16 max)
+Loading Prefab Bundle 80%
+Bundles Integrity Check skipped
+Generating procedural map of size 4000 with seed 12345
+World Setup [Terrain] took 12.4s
+Rust Server Ready
+Server startup complete
+Saved 41,214 ents, cache(0.12), write(0.02), disk(0.01).
+[Oxide] 21:14 [Info] Loaded plugin Vanish v2.0.0 by Whispers88
+[Oxide] 21:14 [Info] Checking for updates in 12 plugins
+[Oxide] 21:14 [Error] Error while compiling: Kits.cs(12,5): error CS0246: The type or namespace name 'Key' could not be found
+[CSHARP] Compiling Vanish.cs
+Kinematic body only supports Speculative Continuous collision detection
+NullReferenceException: Object reference not set to an instance of an object
+  at BasePlayer.ServerUpdate (System.Single deltaTime) [0x0001f] in <3b1c>:0
+[EAC] Client is authenticated
+Steve[76561198000000000/1234] has entered the game
+[event] Cargo ship spawned
+The filename, directory name, or volume label syntax is incorrect.
+[2026.12.10-21.14.02:214][  0]LogInit: Build: ++UE5+Release-5.1-CL-23901901
+[2026.12.10-21.14.02:214][  0]LogInit: Engine Version: 5.1.1-0+++UE5+Release-5.1
+[2026.12.10-21.14.02:300][  0]LogNet: GameNetDriver IpNetDriver_2147482587 IpNetDriver listening on port 7777
+[2026.12.10-21.14.03:001][  0]LogWorld: Bringing World /Game/Maps/MainWorld.MainWorld up for play (max tick rate 30)
+[2026.12.10-21.14.03:102][  0]LogConfig: Warning: Set ini version wrong! Key: MaxPlayers
+[2026.12.10-21.14.04:102][ 12]LogStreaming: Display: Flushing async loaders.
+[S_API] SteamAPI_Init(): Loaded local 'steamclient.so' OK.
+Setting environment variable SteamAppId=892970
+Update state (0x61) downloading, progress: 41.21 (1041214211 / 2526142142)
+Success! App '892970' fully installed.
+Loading Steam API...OK
+Logging in user 'anonymous' to Steam Public...OK
+Redirecting stderr to '/home/container/Steam/logs/stderr.txt'
+12/10/2026 21:14:02: Get create world Dedicated
+12/10/2026 21:14:03: Zonesystem Awake 12
+12/10/2026 21:14:04: Opened Steam server
+12/10/2026 21:14:05: World saved ( 214.21ms )
+12/10/2026 21:14:06: Got connection SteamID 76561198000000000
+12/10/2026 21:14:07: Peer 76561198000000000 has wrong password
+12/10/2026 21:14:08: Random event set:army_eikthyr
+[  42.214] [info] script loaded: resources/[core]/spawnmanager/server.lua
+[    c-scripting-core] Creating script environments for sessionmanager
+[           resources] Started resource hardcap (1 warning)
+[ citizen-server-impl] Authenticating server license key...
+[ citizen-server-impl] Server license key authentication succeeded. Welcome!
+[      script:es_extended] [INFO] ESX Legacy 1.12.4 initialized!
+[ script:mysql-async] [SUCCESS] Database server connection established!
+[mysql] slow query: 214 ms SELECT * FROM users WHERE identifier = ?
+SQL error: Duplicate entry '12' for key 'PRIMARY'
+SQL error: Duplicate entry 'steve' for key 'users.name'
+ERROR 1045 (28000): Access denied for user 'game'@'localhost' (using password: YES)
+mysqld: ready for connections. Version: '11.4.4-MariaDB' socket: '/run/mysqld/mysqld.sock' port: 3306
+mysql -P 3306 -h db -u game --protocol=tcp shop
+mysqldump --single-transaction --quick shop
+redis-cli ping
+curl -sSL -o server.jar https://api.papermc.io/v2/projects/paper
+wget -q https://example.org/files/server-1.21.4.zip
+tar -xzpf backup.tar.gz -C /home/container
+mkdir -p plugins/Shop/data
+java -Xms128M -Xmx4096M -XX:+UseG1GC -Dterminal.jline=false -jar server.jar nogui
+Hytale: OpenSSL 3.0.15 3 Sep 2024 (Library: OpenSSL 3.0.15 3 Sep 2024)
+container@pterodactyl~ Server marked as starting...
+container@pterodactyl~ Server marked as running...
+[Pterodactyl Daemon]: Checking server disk space usage, this could take a few seconds...
+[Pterodactyl Daemon]: Updating process configuration files...
+[Pterodactyl Daemon]: Ensuring file permissions are set correctly, this could take a few seconds...
+[Pterodactyl Daemon]: Finished pulling Docker container image
+Exit code: 137
+Out of memory: true
+Aborting automatic restart, last crash occurred less than 60 seconds ago.
+openjdk version "21.0.5" 2024-10-15 LTS
+Terraria Server v1.4.4.9
+Listening on port 7777
+Type 'help' for a list of commands.
+: Alex has joined.
+Settling liquids 41%
+Saving world data: 88%
+Factorio 2.0.28 (build 80144, linux64, headless)
+   0.214 2026-12-10 21:14:02; Factorio 2.0.28
+   1.021 Loading mod base 2.0.28 (data.lua)
+   1.412 Info ServerMultiplayerManager.cpp:808: updateTick(4294967295) changing state from(Ready) to(PreparedToHostGame)
+   1.412 Checksum of base: 2771334502
+   2.214 Hosting game at IP ADDR:({0.0.0.0:34197})
+2026-12-10T21:14:02 0.214 INF Starting server configPath = serverconfig.xml
+2026-12-10T21:14:03 1.214 INF Loaded (local): blocks in 0.41
+2026-12-10T21:14:04 2.012 WRN Loading player data failed: key not present
+2026-12-10T21:14:05 3.100 INF Time: 5.21m FPS: 41.20 Heap: 1204.1MB Max: 2142.0MB Chunks: 412 CGO: 12 Ply: 1
+[21:14:02] INFO: Zomboid Server is VAC Secure
+LOG  : General     , 1733865242000> 12,041,214> ZNet: SSteamSDK: OnSteamServersConnected
+LOG  : Lua         , 1733865242001> 12,041,215> Loading: media/lua/shared/Items/SuburbsDistributions.lua
+WARN : Script      , 1733865242002> 12,041,216> recipe key: Make Stew not found
+Don't Starve Together: 641214 LINUX
+[00:00:02]: Loaded modoverrides.lua
+[00:00:03]: Server registered via geo DNS in Europe
+[00:00:04]: [Shard] Secondary shard is now ready!
+[00:00:05]: Token retrieved from: cluster_token.txt
+[00:00:06]: Sim paused
+5 + 5 = 10, 10^7 and 2^3
+Ratio 16:9, score 3:2
+Version 1.2.3.4 of the tool, build 10.0.26300
+sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+Digest: sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+commit 12d8fe0a4c1b by a bot
+مرحبا بكم في الخادم
+الخادم جاهز خلال ٥ ثوان
+Сервер запущен за 5,2 с
+Игрок Иван вошёл в игру
+服务器已启动，用时 5.2 秒
+玩家 小明 加入了游戏
+Le serveur a démarré en 5,2 s
+Der Server läuft seit 3 Tagen
+El servidor está listo
+Player "O'Neil" said "it's a key to success"
+Player said: secret agents are here

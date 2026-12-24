@@ -1,0 +1,26 @@
+{
+    "version": 1,
+    "games": "all",
+    "closing": "stays",
+    "limits": {
+        "links": {
+            "type": "number",
+            "min": 0,
+            "max": 50,
+            "default": 50,
+            "unit": ""
+        },
+        "days": {
+            "type": "number",
+            "min": 0,
+            "max": 365,
+            "default": 0,
+            "unit": "",
+            "none": 0
+        },
+        "outside": {
+            "type": "switch",
+            "default": true
+        }
+    }
+}

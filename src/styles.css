@@ -1,0 +1,790 @@
+/* Your classes start with logsx: so they never touch the panel's. The colours are the panel's, so every theme fits. */
+@import 'tailwindcss/theme.css' layer(theme) prefix(logsx);
+@import 'tailwindcss/utilities.css' layer(utilities) prefix(logsx);
+@import '@pterodactyl/sdk/theme.css';
+@source './**/*.{ts,tsx}';
+
+/* Red, yellow and blue of a log, as light or dark as the text of the theme, so they can be read in every one. */
+.logsx-page,
+.logsx-sharing,
+.logsx-links,
+.logsx-hint {
+    /* Text of the second rank. The panel's own quiet colour is too pale for small letters in some themes. */
+    --logsx-quiet: color-mix(in srgb, var(--foreground) 90%, var(--card));
+    --logsx-error: oklch(from var(--foreground) calc(0.34 + l * 0.6) 0.15 27);
+    --logsx-warning: oklch(from var(--foreground) calc(0.34 + l * 0.6) 0.12 75);
+    --logsx-note: oklch(from var(--foreground) calc(0.34 + l * 0.6) 0.11 255);
+}
+.logsx-page {
+    display: grid;
+    gap: 16px;
+}
+.logsx-page button,
+.logsx-page a,
+.logsx-links button,
+.logsx-done button,
+.logsx-foot-button,
+.logsx-open-links,
+.logsx-sharing button,
+.logsx-share-actions button {
+    text-transform: none;
+    letter-spacing: normal;
+}
+.logsx-wait {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    min-height: 180px;
+    padding: 24px;
+    text-align: center;
+}
+.logsx-quiet,
+.logsx-looked,
+.logsx-often,
+.logsx-foot {
+    color: var(--logsx-quiet);
+    font-size: 13px;
+}
+.logsx-dot {
+    flex: 0 0 auto;
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--muted-foreground);
+}
+.logsx-dot[data-on] {
+    background: #2f9e5b;
+}
+.logsx-dot[data-level='stop'] {
+    background: var(--logsx-error);
+}
+.logsx-dot[data-level='problem'] {
+    background: var(--logsx-warning);
+}
+.logsx-dot[data-level='hint'] {
+    background: var(--logsx-note);
+}
+.logsx-link {
+    min-height: 24px;
+    color: var(--foreground);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    transition: opacity 140ms ease-out;
+}
+.logsx-link:hover {
+    opacity: 0.75;
+}
+.logsx-plain {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    color: var(--logsx-quiet);
+    cursor: pointer;
+    transition: color 140ms ease-out, transform 140ms ease-out;
+}
+.logsx-plain:hover {
+    color: var(--foreground);
+}
+.logsx-plain:active {
+    transform: scale(0.92);
+}
+.logsx-plain svg {
+    width: 18px;
+    height: 18px;
+}
+:is(.logsx-plain, .logsx-link, .logsx-toggle, .logsx-file, .logsx-files-now, .logsx-proof, .logsx-hit, .logsx-steps, .logsx-times, .logsx-down, .logsx-hint-link):focus-visible,
+.logsx-lines:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+}
+
+/* What went wrong */
+.logsx-problems {
+    padding: 16px;
+}
+.logsx-problems-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.logsx-problems-head h2 {
+    font-size: 17px;
+    font-weight: 600;
+}
+.logsx-checking {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 64px;
+    color: var(--logsx-quiet);
+}
+.logsx-findings {
+    margin-block: 4px 0;
+}
+.logsx-finding {
+    padding-block: 14px;
+}
+.logsx-finding + .logsx-finding {
+    border-top: 1px solid var(--border);
+}
+.logsx-finding h3 {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.logsx-finding h3 .logsx-dot {
+    transform: translateY(-1px);
+}
+.logsx-finding > p {
+    max-width: 78ch;
+    margin-top: 4px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+.logsx-proof {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: 12.5px/1.55 var(--font-mono);
+    text-align: start;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: border-color 140ms ease-out, transform 140ms ease-out;
+}
+.logsx-proof span {
+    display: block;
+    color: var(--logsx-quiet);
+}
+.logsx-proof:hover {
+    border-color: var(--logsx-quiet);
+}
+.logsx-proof:active {
+    transform: scale(0.995);
+}
+.logsx-often {
+    margin-top: 6px;
+}
+.logsx-nothing {
+    padding-block: 8px 4px;
+}
+.logsx-looked {
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+}
+
+/* Files beside the log */
+.logsx-read {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+.logsx-files-now {
+    display: none;
+}
+.logsx-files-all {
+    max-height: calc(min(74vh, 820px) + 90px);
+    overflow-y: auto;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+}
+.logsx-files h3 {
+    padding: 12px 10px 4px;
+    color: var(--logsx-quiet);
+    font-size: 13px;
+}
+.logsx-file {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    text-align: start;
+    cursor: pointer;
+    transition: border-color 140ms ease-out, transform 140ms ease-out;
+}
+.logsx-file:hover {
+    border-color: var(--border);
+}
+.logsx-file:active {
+    transform: scale(0.985);
+}
+.logsx-file[aria-current] {
+    border-color: var(--primary);
+}
+.logsx-file-name {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+.logsx-file-name svg {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
+}
+.logsx-file-about {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 10px;
+    color: var(--logsx-quiet);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+}
+.logsx-file-folder {
+    overflow-wrap: anywhere;
+}
+.logsx-files-more {
+    width: 100%;
+    margin-top: 6px;
+}
+
+/* The log */
+.logsx-viewer {
+    min-width: 0;
+    scroll-margin-top: 16px;
+}
+.logsx-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-bottom: 10px;
+}
+.logsx-search {
+    display: flex;
+    flex: 1 1 260px;
+    align-items: center;
+    min-width: 0;
+}
+.logsx-search > :first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.logsx-count {
+    flex: 0 0 auto;
+    padding-inline-start: 10px;
+    color: var(--logsx-quiet);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.logsx-switches,
+.logsx-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+.logsx-actions svg {
+    width: 15px;
+    height: 15px;
+    margin-inline-end: 6px;
+}
+.logsx-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 34px;
+    padding: 0 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--logsx-quiet);
+    font-size: 13px;
+    cursor: pointer;
+    transition: color 140ms ease-out, border-color 140ms ease-out, transform 140ms ease-out;
+}
+.logsx-toggle:hover {
+    color: var(--foreground);
+}
+.logsx-toggle:active {
+    transform: scale(0.96);
+}
+.logsx-toggle[aria-pressed='true'] {
+    border-color: var(--primary);
+    color: var(--foreground);
+}
+.logsx-toggle .logsx-dot {
+    transition: background-color 140ms ease-out;
+}
+.logsx-partial,
+.logsx-trouble {
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+.logsx-trouble {
+    color: var(--logsx-error);
+}
+.logsx-frame {
+    position: relative;
+}
+.logsx-frame > .logsx-wait {
+    height: min(74vh, 820px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+}
+.logsx-lines {
+    position: relative;
+    height: min(74vh, 820px);
+    overflow: auto;
+    overflow-anchor: none;
+    overscroll-behavior: contain;
+    padding-block: 8px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    font: 13px/20px var(--font-mono);
+    font-variant-ligatures: none;
+    text-align: start;
+    tab-size: 4;
+}
+.logsx-lines.logsx-preview {
+    height: min(38vh, 340px);
+}
+.logsx-ruler {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+    white-space: pre;
+}
+.logsx-body {
+    position: relative;
+}
+.logsx-line,
+.logsx-steps {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    min-width: 100%;
+    min-height: 20px;
+    padding: 0 14px;
+    white-space: pre;
+}
+.logsx-lines[data-wrap] .logsx-line {
+    width: 100%;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+/* For reading, not for looking things up: words stay whole. */
+.logsx-lines.logsx-preview[data-wrap] .logsx-line {
+    word-break: normal;
+    overflow-wrap: anywhere;
+}
+/* A step of a trace is one long word after "at", which would stand alone. */
+.logsx-lines.logsx-preview[data-wrap] .logsx-line[data-step] {
+    word-break: break-all;
+}
+.logsx-problems-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+    margin-top: 10px;
+}
+.logsx-problems-foot .logsx-looked {
+    flex: 1 1 240px;
+    margin-top: 0;
+}
+.logsx-next {
+    max-width: 78ch;
+    margin-top: 12px;
+    line-height: 1.55;
+}
+.logsx-links-actions > p {
+    flex: 1 1 100%;
+    font-size: 14px;
+}
+.logsx-line[data-mark='e'],
+.logsx-line[data-mark='c'],
+.logsx-hit[data-mark='e'] .logsx-hit-text,
+.logsx-hit[data-mark='c'] .logsx-hit-text {
+    color: var(--logsx-error);
+}
+.logsx-line[data-mark='w'],
+.logsx-hit[data-mark='w'] .logsx-hit-text {
+    color: var(--logsx-warning);
+}
+.logsx-line[data-mark='d'],
+.logsx-line[data-mark='s'],
+.logsx-time {
+    color: var(--logsx-quiet);
+}
+.logsx-line[data-picked] {
+    box-shadow: inset 3px 0 var(--primary);
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+.logsx-line[data-current] {
+    box-shadow: inset 3px 0 var(--primary);
+}
+.logsx-line mark {
+    border-radius: 3px;
+    background: #f5d565;
+    color: #1f1e1c;
+}
+.logsx-steps {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 20px;
+    padding-inline-start: 40px;
+    color: var(--logsx-quiet);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: color 140ms ease-out;
+}
+.logsx-steps svg {
+    width: 14px;
+    height: 14px;
+    transition: transform 140ms ease-out;
+}
+.logsx-steps:hover {
+    color: var(--foreground);
+}
+.logsx-steps:hover svg {
+    transform: translateX(2px);
+}
+.logsx-times {
+    display: inline-block;
+    height: 18px;
+    margin-inline-start: 8px;
+    padding: 0 6px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--foreground);
+    font-size: 12px;
+    line-height: 16px;
+    cursor: pointer;
+    transition: border-color 140ms ease-out;
+}
+.logsx-times:hover {
+    border-color: var(--logsx-quiet);
+}
+.logsx-more {
+    position: sticky;
+    inset-inline-start: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 4px 14px 8px;
+    color: var(--logsx-quiet);
+    font-family: var(--font-sans);
+}
+.logsx-down {
+    position: absolute;
+    bottom: 14px;
+    inset-inline-end: 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 13px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--popover, var(--card));
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.22);
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color 140ms ease-out, transform 140ms ease-out;
+}
+.logsx-down:hover {
+    border-color: var(--logsx-quiet);
+}
+.logsx-down:active {
+    transform: scale(0.96);
+}
+.logsx-down svg {
+    width: 15px;
+    height: 15px;
+}
+.logsx-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 16px;
+    min-height: 28px;
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+}
+.logsx-whole {
+    margin-bottom: 10px;
+    padding: 6px 12px 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+}
+.logsx-whole-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+}
+.logsx-whole-head p {
+    flex: 1 1 auto;
+}
+.logsx-whole ol {
+    max-height: 260px;
+    overflow-y: auto;
+}
+.logsx-hit {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    min-height: 32px;
+    align-items: center;
+    padding: 4px 6px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font: 12.5px/1.5 var(--font-mono);
+    text-align: start;
+    cursor: pointer;
+    transition: border-color 140ms ease-out;
+}
+.logsx-hit:hover {
+    border-color: var(--border);
+}
+.logsx-hit-line {
+    flex: 0 0 auto;
+    min-width: 5ch;
+    color: var(--logsx-quiet);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+}
+.logsx-hit-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Sharing */
+.logsx-sharing {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+}
+.logsx-taken {
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+.logsx-taken p:last-child {
+    color: var(--logsx-quiet);
+}
+.logsx-words > div,
+.logsx-done-link {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+}
+.logsx-words > div > :first-child,
+.logsx-done-link > :first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.logsx-words button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+:is(.logsx-sharing, .logsx-done) label {
+    font-size: 14px;
+    text-transform: none;
+    letter-spacing: normal;
+}
+.logsx-ends {
+    display: grid;
+    gap: 6px;
+}
+.logsx-outside {
+    display: grid;
+    gap: 14px;
+    line-height: 1.55;
+}
+.logsx-outside label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    cursor: pointer;
+}
+.logsx-share-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+.logsx-links li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding-block: 12px;
+}
+.logsx-links li + li {
+    border-top: 1px solid var(--border);
+}
+.logsx-links li > div:first-child {
+    display: grid;
+    flex: 1 1 200px;
+    min-width: 0;
+}
+.logsx-links a {
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.logsx-links-actions {
+    display: flex;
+    gap: 6px;
+}
+.logsx-hint {
+    margin-bottom: 12px;
+}
+.logsx-hint-link {
+    display: inline-block;
+    margin-top: 4px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+@media (max-width: 1023px) {
+    .logsx-read {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+    .logsx-files-now {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        min-height: 44px;
+        padding: 8px 14px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--card);
+        text-align: start;
+        overflow-wrap: anywhere;
+        cursor: pointer;
+    }
+    .logsx-files-now svg {
+        flex: 0 0 auto;
+        width: 18px;
+        height: 18px;
+        transition: transform 160ms ease-out;
+    }
+    .logsx-files[data-open] .logsx-files-now svg {
+        transform: rotate(180deg);
+    }
+    .logsx-files-all {
+        display: none;
+        max-height: 50vh;
+        margin-top: 6px;
+    }
+    .logsx-files[data-open] .logsx-files-all {
+        display: block;
+        animation: logsx-rise 160ms ease-out;
+    }
+}
+@media (max-width: 639px) {
+    .logsx-proof,
+    .logsx-open-links,
+    .logsx-foot-button {
+        min-height: 40px;
+    }
+    .logsx-toggle,
+    .logsx-down {
+        min-height: 40px;
+    }
+    .logsx-actions,
+    .logsx-actions > * {
+        flex: 1 1 auto;
+    }
+    .logsx-actions > *,
+    .logsx-problems-head button,
+    .logsx-links-actions button {
+        min-height: 40px;
+    }
+    .logsx-lines {
+        height: 70vh;
+        font-size: 12px;
+    }
+    .logsx-hit {
+        min-height: 40px;
+    }
+    .logsx-share-actions > * {
+        flex: 1 1 auto;
+        min-height: 40px;
+    }
+}
+.logsx-rise {
+    animation: logsx-rise 180ms ease-out;
+}
+.logsx-pop {
+    animation: logsx-pop 160ms ease-out;
+}
+@keyframes logsx-rise {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+@keyframes logsx-pop {
+    from {
+        opacity: 0.3;
+        transform: translateY(-3px);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .logsx-link,
+    .logsx-plain,
+    .logsx-proof,
+    .logsx-file,
+    .logsx-toggle,
+    .logsx-toggle .logsx-dot,
+    .logsx-steps,
+    .logsx-steps svg,
+    .logsx-times,
+    .logsx-down,
+    .logsx-hit,
+    .logsx-files-now svg,
+    .logsx-files[data-open] .logsx-files-all,
+    .logsx-rise,
+    .logsx-pop {
+        animation: none;
+        transition: none;
+    }
+    .logsx-plain:active,
+    .logsx-proof:active,
+    .logsx-file:active,
+    .logsx-toggle:active,
+    .logsx-down:active {
+        transform: none;
+    }
+}
