@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- A log of wood. Its bark is written on, and one line of it is the bad one. -->
-  <path fill="#7a4a2e" d="M136 112h284a64 64 0 0 1 64 64v160a64 64 0 0 1-64 64H136z"/>
-  <ellipse cx="136" cy="256" rx="108" ry="144" fill="#f3d3a2"/>
-  <ellipse cx="136" cy="256" rx="58" ry="80" fill="none" stroke="#7a4a2e" stroke-width="26"/>
-  <path fill="none" stroke="#f3d3a2" stroke-width="32" stroke-linecap="round" d="M284 184h136M284 328h84"/>
-  <path fill="none" stroke="#ff6b57" stroke-width="32" stroke-linecap="round" d="M296 256h136"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none"><path d="M22 24a14 14 0 0 1 14-14H76L106 40V104a14 14 0 0 1-14 14H36a14 14 0 0 1-14-14Z" fill="#8E87E0"/><path d="M78 14V32a6 6 0 0 0 6 6H102Z" fill="#575199" stroke="#575199" stroke-width="3" stroke-linejoin="round"/><rect x="38" y="52" width="40" height="8" rx="4" fill="#EAE6FC"/><rect x="32" y="68" width="64" height="16" rx="8" fill="#F2AB62"/><rect x="38" y="93" width="32" height="8" rx="4" fill="#EAE6FC"/></svg>
