@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Every page of the panel starts faster: the addresses of Logs are only read when somebody asks for them
+- Tidying up only starts a program when there is something to tidy
+
 ## 1.0.1
 
 - A program file that is a web page saved by mistake is named as that, with the way out, instead of "damaged, download it again"

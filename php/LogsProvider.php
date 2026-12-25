@@ -24,8 +24,11 @@ final class LogsProvider extends ExtensionProvider
         }
         $this->registerSettings(new ExtensionSettingsDefinition($this->settings(), Owner::form()));
         $this->registerPermissions((string) trans('ext-logs::settings.rights'), ['share' => (string) trans('ext-logs::settings.right_share')]);
-        $this->registerApiRoutes();
-        $this->registerWebRoutes($this->extensionPath('routes', 'guest.php'));
+        // Only for our own addresses: routes nobody asks for make every page of the panel slower.
+        if (OwnRoutes::needed($this->id())) {
+            $this->registerApiRoutes();
+            $this->registerWebRoutes($this->extensionPath('routes', 'guest.php'));
+        }
         // A person who loses the right loses the links at once, and not only when the next cleaning comes.
         $ends = function (Subuser $subuser): void {
             [$user, $server] = [$subuser->user_id, $subuser->server_id];
@@ -40,6 +43,6 @@ final class LogsProvider extends ExtensionProvider
         Subuser::updated($ends);
         Subuser::deleted($ends);
         $this->registerCommands([CleanCommand::class]);
-        $this->registerSchedule(fn (Schedule $schedule) => $schedule->command('logs:clean')->everyTenMinutes()->withoutOverlapping(10)->runInBackground());
+        $this->registerSchedule(fn (Schedule $schedule) => $schedule->command('logs:clean')->everyTenMinutes()->when(CleanCommand::waits(...))->withoutOverlapping(10)->runInBackground());
     }
 }

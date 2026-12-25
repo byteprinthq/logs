@@ -6,6 +6,7 @@ namespace Logs;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
+use Throwable;
 
 final class CleanCommand extends Command
 {
@@ -15,6 +16,17 @@ final class CleanCommand extends Command
 
     /** So many are asked to be deleted at mclo.gs in one run. The rest waits for the next one. */
     private const int OUTSIDE = 10;
+
+    /** Asked by the scheduler before it starts anything: without shared logs there is nothing to clean. */
+    public static function waits(): bool
+    {
+        try {
+            return Share::query()->exists();
+        } catch (Throwable) {
+            // The tables are not there yet, or not any more.
+            return false;
+        }
+    }
 
     public function handle(McLogs $outside): int
     {
