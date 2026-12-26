@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.0.4
+
+About logs at mclo.gs, for panels where that is switched on:
+
+- A log that is to be deleted at mclo.gs is no longer forgotten. Its key stays until it is gone there, also when the server or the account is deleted, the panel was off for weeks, or its cache was emptied
+- Until now, the key was dropped after one last try when a month had passed since the end, and with every deleted server. Logs that were lost that way cannot be deleted from the panel any more: ask mclo.gs, or wait until nobody has looked at them for 90 days
+- Open logs of 1.0.3 are taken over
+- When mclo.gs does not delete a log at once, the page says that this is still to come, and no longer that it did not work
+- New page Logs in the admin area: what is still to be deleted there, from all servers, with the reason and a way to try again
+- When mclo.gs refuses a log for a month, the person who shared it and the administrators get a mail, and the log of the panel names the address
+- A pause mclo.gs asks for is kept. A log it refuses does not hold up the others
+- Removing the extension says first how many logs still lie at mclo.gs
+
+For everybody:
+
+- The extension can be removed also when people of a server hold the right to share. Until now, that ended with an error
+
 ## 1.0.3
 
 - Pages stand sooner: the words are part of the page and no longer asked for at the panel

@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Logs\Sent;
 use Logs\Share;
 use Pterodactyl\Contracts\Servers\CreatesServers;
 use Pterodactyl\Contracts\Servers\DeletesServers;
@@ -136,7 +137,7 @@ try {
     $is('newest first', 'logs/latest.log', $json('files.0.path'));
     $is('a reader is offered neither console nor sharing', [false, null], [$json('console'), $json('share')]);
     $ask($full, 'GET', '/');
-    $is('full', [true, ['days' => 30, 'mclogs' => false, 'most' => 50, 'open' => 0]], [$json('console'), $json('share')]);
+    $is('full', [true, ['days' => 30, 'mclogs' => false, 'most' => 50, 'open' => 0, 'waiting' => 0]], [$json('console'), $json('share')]);
 
     // Reading.
     $ask($reader, 'GET', '/read', ['path' => 'logs/latest.log']);
@@ -277,9 +278,11 @@ try {
     $sent = array_values(array_filter($gone, fn ($one) => $one[0] === 'POST'));
     $is('only the cleaned text left', [rtrim($text, "\n"), 'https://api.mclo.gs/1/log'], [rtrim((string) end($sent)[2], "\n"), end($sent)[1]]);
     $fake([['success' => false], 500]);
-    $is('stays there', [502, true], [$ask($full, 'DELETE', "/shares/$id"), Share::query()->whereKey($id)->exists()]);
+    $is('not deleted there: over here, and the key is kept', [202, false, 1], [$ask($full, 'DELETE', "/shares/$id"), Share::query()->whereKey($id)->exists(), Sent::query()->where('server_id', $server->id)->where('reason', 'withdrawn')->count()]);
     $fake([['success' => true], 200]);
-    $is('deleted there', 204, $ask($full, 'DELETE', "/shares/$id"));
+    Sent::query()->update(['rest_until' => null, 'next_at' => null]);
+    Artisan::call('logs:clean');
+    $is('later it is deleted there', 0, Sent::query()->where('server_id', $server->id)->count());
     $is('with the key', ['DELETE', 'https://api.mclo.gs/1/log/aBc123', null, 'Bearer tok'], end($gone));
 
     // Sending: one at a time, and what is there is remembered until it is gone there.
@@ -310,14 +313,14 @@ try {
     Share::query()->whereKey($id)->update(['ends_at' => now()->subMinute()]);
     $fake([['success' => false], 500]);
     Artisan::call('logs:clean');
-    $is('not deleted there: the row stays', true, Share::query()->whereKey($id)->exists());
+    $is('not deleted there: the key stays', ['time', true], [Sent::query()->where('server_id', $server->id)->value('reason'), Sent::rests()]);
     $count = count($gone);
     Artisan::call('logs:clean');
     $is('not asked again at once', $count, count($gone));
-    Illuminate\Support\Facades\Cache::forget("logs:outside:$id");
+    Sent::query()->update(['rest_until' => null, 'next_at' => null]);
     $fake([['success' => true], 200]);
     Artisan::call('logs:clean');
-    $is('later it is deleted there and here', [['DELETE', 'https://api.mclo.gs/1/log/twice1', null, 'Bearer tok2'], false], [end($gone), Share::query()->whereKey($id)->exists()]);
+    $is('later it is deleted there and here', [['DELETE', 'https://api.mclo.gs/1/log/twice1', null, 'Bearer tok2'], 0], [end($gone), Sent::query()->where('server_id', $server->id)->count()]);
     $id = $new();
     $fake([['success' => true, 'id' => 'nokey1'], 200]);
     $is('no key came with it, and it says so', [200, true], [$ask($full, 'POST', "/shares/$id/send"), $json('stays')]);
@@ -392,7 +395,7 @@ try {
     $write('/bungeecord.jar', "<html>\r\n<head><title>301 Moved Permanently</title></head>\r\n</html>\r\n");
     $ask($reader, 'GET', '/check', ['path' => 'logs/latest.log']);
     $is('a web page instead of the program is named', "The program file \u{2068}bungeecord.jar\u{2069} is a web page", $json('found.0.title'));
-    $is('and the way out', true, str_contains((string) $json('found.0.do'), 'Versions'));
+    $is('and the way out, where Versions is there', app(Pterodactyl\Services\Extensions\ExtensionRepository::class)->discovered()->has('versions'), str_contains((string) $json('found.0.do'), 'Versions'));
     $write('/bungeecord.jar', "PK\x03\x04cut off");
     $ask($reader, 'GET', '/check', ['path' => 'logs/latest.log']);
     $is('a cut off jar stays damaged', "The program file \u{2068}bungeecord.jar\u{2069} is damaged", $json('found.0.title'));
@@ -410,6 +413,7 @@ try {
     $settings->setMany(['megabytes' => 1]);
     $write('/logs/big.log', str_repeat("a line of a file that is too large\n", 40_000));
     $is('too big', 422, $ask($reader, 'GET', '/read', ['path' => 'logs/big.log']));
+    require __DIR__.'/sent.php';
 } finally {
     $settings->setMany($before->reject(fn ($value) => $value === null)->all());
     foreach ($before->filter(fn ($value) => $value === null)->keys() as $key) {
@@ -419,5 +423,7 @@ try {
     User::query()->where('username', 'like', "$run-%")->delete();
 }
 $is('nothing is left of its links', 0, Share::query()->where('server_id', $server->id)->count());
+$is('its key at mclo.gs outlives it', ['atlast', 'server'], [Sent::query()->where('server_id', $server->id)->first()?->address['id'], Sent::query()->where('server_id', $server->id)->value('reason')]);
+Sent::query()->where('server_id', $server->id)->delete();
 echo $wrong ? "$wrong of $asked wrong\n" : "panel: $asked checks, all good\n";
 exit($wrong ? 1 : 0);

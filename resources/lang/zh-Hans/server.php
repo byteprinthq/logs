@@ -27,4 +27,10 @@ return [
     'outside_no_key' => 'mclo.gs 未提供此日志的密钥，因此无法从这里撤回。无人查看后，它会在那里到期。',
     'outside_unsure' => 'mclo.gs 没有回应。日志可能仍已上传，若是如此，则无法从这里撤回。',
     'rules_slow' => '规则 :rule：match 在某些行上耗时过长。常见原因是重复中嵌套重复，例如 (a+)+。',
+    'outside_rests' => 'mclo.gs 要求暂停或没有响应。面板会自动再次请求。',
+    'log_asked' => '撤回了日志 :file 的链接，仍需从 mclo.gs 删除',
+    'mail_subject' => '一个共享日志仍在 mclo.gs 上',
+    'mail_text' => '日志 :file 本应从 mclo.gs 删除，但尽管面板多次请求，mclo.gs 仍未删除。拥有此链接的任何人仍可阅读：',
+    'mail_do' => '面板不再自动请求。管理员可以在管理区的 Logs 页面重试。否则，请联系 mclo.gs 删除它。',
+    'going' => '仍在 mclo.gs 上的共享日志：:count。没有此扩展就不会有人请求删除它们。请先撤回，或在 15 分钟内再次移除此扩展。密钥保留在 logsx_sent 表中。',
 ];

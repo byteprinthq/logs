@@ -11,7 +11,7 @@ export interface LogFile {
 export interface About {
     files: LogFile[];
     console: boolean;
-    share: { days: number; mclogs: boolean; most: number; open: number } | null;
+    share: { days: number; mclogs: boolean; most: number; open: number; waiting: number } | null;
 }
 export interface Finding {
     id: string;
@@ -77,6 +77,20 @@ export const CONSOLE = 'console';
 export const address = (uuid: string) => `/api/client/servers/${uuid}/extensions/logs`;
 const LONG = { timeout: 90_000 };
 
+/** Over here, but still to be deleted at mclo.gs. */
+export interface Open {
+    id: number;
+    path: string;
+    server: string;
+    by: string;
+    link: string;
+    reason: 'time' | 'withdrawn' | 'right' | 'server' | 'person' | null;
+    since: string;
+    tried: string | null;
+    /** The panel no longer asks by itself. */
+    left: boolean;
+}
+
 export const useAbout = (uuid: string) =>
     useQuery({
         queryKey: ['logs', uuid, 'about'],
@@ -96,7 +110,7 @@ export const useCheck = (uuid: string, path: string | null, on = true, hint = fa
 export const useShares = (uuid: string, on: boolean) =>
     useQuery({
         queryKey: ['logs', uuid, 'shares'],
-        queryFn: async () => (await http.get<{ shares: Shared[] }>(`${address(uuid)}/shares`)).data.shares,
+        queryFn: async () => (await http.get<{ shares: Shared[]; open: Open[] }>(`${address(uuid)}/shares`)).data,
         enabled: on,
     });
 

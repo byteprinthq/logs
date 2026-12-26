@@ -64,7 +64,7 @@ function Logs() {
 
     return (
         <ServerContentBlock title={t('title')}>
-            <PageHeading title={t('title')} description={t('about')} actions={data?.share && data.share.open > 0 ? <Button.Text className='logsx-open-links' onClick={() => setLinks(true)}>{t('links_open', { count: data.share.open })}</Button.Text> : undefined} />
+            <PageHeading title={t('title')} description={t('about')} actions={data?.share && data.share.open + data.share.waiting > 0 ? <Button.Text className='logsx-open-links' onClick={() => setLinks(true)}>{data.share.open > 0 ? t('links_open', { count: data.share.open }) : t('links')}</Button.Text> : undefined} />
             {isPending || waits ? (
                 <div className='logsx-wait'>
                     <Spinner />

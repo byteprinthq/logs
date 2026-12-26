@@ -20,7 +20,9 @@ final class SharesController
         $this->may($request, $server);
 
         return new JsonResponse(['shares' => Share::query()->with('user')->where('server_id', $server->id)->where('ends_at', '>', now())->orderByDesc('id')
-            ->get(['id', 'server_id', 'user_id', 'path', 'address', 'lines', 'size', 'ends_at', 'created_at'])->map(fn (Share $share): array => $share->shown())]);
+            ->get(['id', 'server_id', 'user_id', 'path', 'address', 'lines', 'size', 'ends_at', 'created_at'])->map(fn (Share $share): array => $share->shown()),
+            // Over here, but perhaps still to be read there. Who lost the right is no longer named to the others.
+            'open' => Sent::open()->where('server_id', $server->id)->whereIn('reason', ['time', 'withdrawn'])->orderByDesc('id')->limit(50)->get()->map(fn (Sent $one): array => $one->shown())]);
     }
 
     /** Reads the log again itself: what a browser sends is never published. */
@@ -102,10 +104,16 @@ final class SharesController
 
         return Share::alone($share, function () use ($server, $share, $outside): JsonResponse {
             $share = Share::query()->where('server_id', $server->id)->where('ends_at', '>', now())->findOrFail($share);
-            if (isset($share->address['id'])) {
-                $outside->delete($share);
+            if (isset($share->address['id']) && ($share->address['token'] ?? '') === '') {
+                throw new Refused('outside_no_key', 422);
             }
-            $share->delete();
+            // First it is written down that it is to go. Then the question may fail as often as it likes.
+            $sent = $share->finish('withdrawn');
+            if ($sent !== null && (Sent::rests() || ! $sent->forget($outside, 20))) {
+                $this->note($server, 'log_asked', $share);
+
+                return new JsonResponse(['open' => true], 202);
+            }
             $this->note($server, 'log_withdrawn', $share);
 
             return new JsonResponse(null, 204);

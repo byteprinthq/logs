@@ -186,15 +186,18 @@ Nothing, as long as mclo.gs is off. The extension talks to your own nodes only.
 If you switch mclo.gs on, people with the right to share may choose it for a log. After a question that says so, the cleaned text goes from your panel to
 `api.mclo.gs`, a service of others, and stays there until nobody has looked at it for 90 days, or until you withdraw it in the list of links.
 mclo.gs gives a key with each log, and only with it can the log be deleted there. If no key comes, or no answer at all, the page says plainly that the log cannot be taken back.
-An ended log is deleted there first; as long as mclo.gs does not confirm that, the panel asks again about every hour for 30 days. A suspended server does not hide what lies at mclo.gs.
-If you delete the server, the keys go with it, and its logs at mclo.gs stay until nobody looks at them: withdraw them before.
+When a log ends here, the panel asks mclo.gs to delete it, and keeps the key, encrypted, until it is gone there. Until then the list of links says that this is still to come. The key outlives the server, the
+account and the extension. A log that is refused is asked for again after an hour, two, four, and at last once a day; a pause mclo.gs asks for is kept.
+Only after 20 refusals over at least 30 days, or 180 days without any useful answer, does the panel stop asking by itself. Then the person who shared it and the administrators get a mail with the address, it stands in the log of the
+panel, and the key still stays for a try by hand. Administrators see all open ones, with the reason, on the page Logs in the admin area. A suspended server does not hide what lies at mclo.gs.
 
 ## Remove it
 
     byp remove logs
 
 No file of a server was changed. Links stop working at once. The table `logsx_shares` stays in the database, as with every extension of the panel;
-`DROP TABLE logsx_shares;` and `DELETE FROM migrations WHERE migration LIKE '%create_logsx_shares_table';` remove it. What lies at mclo.gs is not deleted by that: withdraw it first.
+`DROP TABLE logsx_shares;` and `DELETE FROM migrations WHERE migration LIKE '%create_logsx_shares_table';` remove it. As long as logs lie at mclo.gs, the first try to remove the extension says how many
+and stops; the second within 15 minutes goes through. Their keys are in the table `logsx_sent`. It stays as well, and is used again when you install the extension again. Drop it, and those logs can no longer be deleted from here.
 
 ## Build it yourself
 

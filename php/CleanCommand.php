@@ -14,14 +14,11 @@ final class CleanCommand extends Command
 
     protected $description = 'Removes shared logs whose time is up, and previews nobody used';
 
-    /** So many are asked to be deleted at mclo.gs in one run. The rest waits for the next one. */
-    private const int OUTSIDE = 10;
-
     /** Asked by the scheduler before it starts anything: without shared logs there is nothing to clean. */
     public static function waits(): bool
     {
         try {
-            return Share::query()->exists();
+            return Share::query()->exists() || Sent::query()->whereNull('given_up_at')->exists();
         } catch (Throwable) {
             // The tables are not there yet, or not any more.
             return false;
@@ -31,42 +28,20 @@ final class CleanCommand extends Command
     public function handle(McLogs $outside): int
     {
         // Links of people who lost the right end for good, also when they get it back later.
-        foreach (Share::query()->select(['id', 'server_id', 'user_id', 'address', 'ends_at'])->with(['user', 'server.subusers'])->where('ends_at', '>', now())->lazyById(200) as $share) {
-            if (! $share->allowed()) {
-                $share->finish();
+        foreach (Share::query()->select(['id', 'server_id', 'user_id', 'path', 'address', 'ends_at', 'created_at'])->with(['user', 'server.subusers'])->whereNotNull('ends_at')->lazyById(200) as $share) {
+            if ($share->ends_at->isPast()) {
+                $share->finish('time');
+            } elseif (! $share->allowed()) {
+                $share->finish($share->user === null ? 'person' : 'right');
+            } elseif (isset($share->address['id'])) {
+                Sent::of($share);   // sent while an older version of this extension was in use
             }
         }
-        $gone = Share::query()->whereNull('ends_at')->where('created_at', '<=', now()->subHour())->delete();
-        $asked = $waiting = 0;
-        foreach (Share::query()->select(['id', 'address', 'ends_at'])->where('ends_at', '<=', now())->lazyById(200) as $share) {
-            if (isset($share->address['id']) && ($share->address['token'] ?? '') !== '') {
-                // Whoever does not answer is asked again after an hour, for a month.
-                if ($share->ends_at->isAfter(now()->subDays(30)) && ($asked >= self::OUTSIDE || ! Cache::add("logs:outside:$share->id", true, 3600))) {
-                    $waiting++;
-
-                    continue;
-                }
-                $asked++;
-                $lock = Cache::lock("logs:share:$share->id", 60);
-                if (! $lock->get()) {
-                    $waiting++;
-
-                    continue;
-                }
-                try {
-                    $done = $outside->forget($share);
-                } finally {
-                    $lock->release();
-                }
-                if (! $done && $share->ends_at->isAfter(now()->subDays(30))) {
-                    $waiting++;
-
-                    continue;
-                }
-            }
-            $gone += $share->delete() ? 1 : 0;
-        }
-        $this->info("$gone removed".($waiting ? ", $waiting still to be deleted at mclo.gs" : ''));
+        Share::query()->whereNull('ends_at')->where('created_at', '<=', now()->subHour())->delete();
+        Sent::orphans();
+        Sent::ask($outside);
+        $open = Sent::open()->count();
+        $this->info($open ? "$open still to be deleted at mclo.gs" : 'Nothing is waiting');
 
         return self::SUCCESS;
     }

@@ -31,7 +31,7 @@ final readonly class LogsController
         return new JsonResponse([
             'files' => $this->finder->all($server, $request->boolean('fresh')),
             'console' => $user->can('websocket.connect', $server),
-            'share' => $shares ? ['days' => Owner::days($server), 'mclogs' => Owner::mclogs($server), 'most' => Owner::links($server), 'open' => Share::query()->where('server_id', $server->id)->where('ends_at', '>', now())->count()] : null,
+            'share' => $shares ? ['days' => Owner::days($server), 'mclogs' => Owner::mclogs($server), 'most' => Owner::links($server), 'open' => Share::query()->where('server_id', $server->id)->where('ends_at', '>', now())->count(), 'waiting' => Sent::open()->where('server_id', $server->id)->whereIn('reason', ['time', 'withdrawn'])->count()] : null,
         ]);
     }
 

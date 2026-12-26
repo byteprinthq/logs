@@ -1,7 +1,7 @@
 {
   "id": "logs",
   "name": "Logs",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "author": "Zrzur",
   "license": "PolyForm-Perimeter-1.0.0",
   "icon": "art/icon.png",
@@ -15,7 +15,8 @@
     "mode": "native",
     "prefix": "logsx",
     "screens": [
-      { "id": "main", "area": "server", "path": "logs", "permission": ["file.read", "file.read-content"], "when": { "runtime": true }, "nav": { "label": "Logs", "icon": "scroll-text", "order": 15 } }
+      { "id": "main", "area": "server", "path": "logs", "permission": ["file.read", "file.read-content"], "when": { "runtime": true }, "nav": { "label": "Logs", "icon": "scroll-text", "order": 15 } },
+      { "id": "owner", "area": "admin", "path": "logs", "nav": { "label": "Logs", "icon": "scroll-text", "order": 61 } }
     ]
   }
 }

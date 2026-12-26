@@ -17,6 +17,9 @@ final class McLogs
 
     private const int LINES = 25_000;
 
+    /** When they do not say how long: a quarter of an hour. */
+    private const int REST = 900;
+
     public function send(Share $share): void
     {
         $lines = explode("\n", $share->plain());
@@ -32,54 +35,59 @@ final class McLogs
             // They keep a log for 90 days after somebody last looked at it.
             'ends_at' => now()->addDays(90),
         ]);
+        Sent::of($share);
     }
 
-    public function delete(Share $share): void
+    /**
+     * Asks them to delete it. "gone": it is not there any more. "refused": they do not delete this one. "away": nobody can be asked now, for so many seconds.
+     *
+     * @return array{'gone'|'refused'|'away', int}
+     */
+    public function delete(Sent $sent, int $seconds = 20): array
     {
-        $token = $share->address['token'] ?? '';
-        if ($token === '') {
-            throw new Refused('outside_no_key', 422);
-        }
-        $url = self::API.'/'.$share->address['id'];
+        $url = self::API.'/'.$sent->address['id'];
         try {
-            $answer = $this->ask(fn (): Response => Outside::to($url, 20)->withToken($token)->delete($url), [404]);
-        } catch (Refused) {
-            throw new Refused('outside_stays', 502);
+            $answer = Outside::to($url, $seconds)->withToken($sent->address['token'])->delete($url);
+        } catch (Throwable) {
+            return ['away', self::REST];
         }
-        if (($answer['success'] ?? false) !== true) {
-            throw new Refused('outside_stays', 502);
+        $status = $answer->status();
+        if (in_array($status, [404, 410], true)) {
+            return ['gone', 0];
         }
+        if ($status === 408 || $status === 429 || $status >= 500) {
+            return ['away', self::rest((string) $answer->header('Retry-After'))];
+        }
+        $said = $answer->successful() && strlen($answer->body()) < 64 * 1024 ? $answer->json() : null;
+
+        return [is_array($said) && ($said['success'] ?? false) === true ? 'gone' : 'refused', 0];
     }
 
-    /** For an ended one: whether it is gone there, or was never ours to delete. */
-    public function forget(Share $share): bool
+    /** Seconds or a date. Never less than a minute, never more than a week, whatever stands there. */
+    private static function rest(string $after): int
     {
-        if (($share->address['token'] ?? '') === '') {
-            return true;   // without a key nobody can; they delete it themselves when nobody looks at it
+        $after = trim($after);
+        if ($after === '') {
+            return self::REST;
         }
-        try {
-            $this->delete($share);
+        $seconds = ctype_digit($after) ? (int) substr($after, 0, 9) : strtotime($after);
+        if ($seconds === false) {
+            return self::REST;
+        }
 
-            return true;
-        } catch (Refused) {
-            return false;
-        }
+        return max(60, min(7 * 86400, ctype_digit($after) ? $seconds : $seconds - now()->getTimestamp()));
     }
 
     /**
      * @param  callable(): Response  $question
-     * @param  list<int>  $gone  answers that mean: it is not there any more
      * @return array<string, mixed>
      */
-    private function ask(callable $question, array $gone = []): array
+    private function ask(callable $question): array
     {
         try {
             $answer = $question();
         } catch (Throwable) {
             throw new Refused('outside_unsure', 502);
-        }
-        if (in_array($answer->status(), $gone, true)) {
-            return ['success' => true];
         }
 
         return $answer->successful() && strlen($answer->body()) < 64 * 1024 ? (array) $answer->json() : [];

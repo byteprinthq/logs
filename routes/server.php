@@ -15,5 +15,5 @@ Route::middleware(Speak::class)->group(function (): void {
     Route::post('/shares', [SharesController::class, 'preview'])->middleware('throttle:30,1,logsx-preview');
     Route::post('/shares/{share}/open', [SharesController::class, 'open'])->whereNumber('share');
     Route::post('/shares/{share}/send', [SharesController::class, 'send'])->whereNumber('share')->middleware('throttle:6,1,logsx-send');
-    Route::delete('/shares/{share}', [SharesController::class, 'withdraw'])->whereNumber('share');
+    Route::delete('/shares/{share}', [SharesController::class, 'withdraw'])->whereNumber('share')->middleware('throttle:30,1,logsx-withdraw');
 });

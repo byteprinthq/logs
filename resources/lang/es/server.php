@@ -27,4 +27,10 @@ return [
     'outside_no_key' => 'mclo.gs no dio ninguna clave para este registro, así que no se puede retirar desde aquí. Allí termina cuando nadie lo mira más.',
     'outside_unsure' => 'No llegó respuesta de mclo.gs. Puede que el registro esté allí de todos modos, y entonces no se puede retirar desde aquí.',
     'rules_slow' => 'Regla :rule: match tarda demasiado en algunas líneas. La causa habitual son repeticiones dentro de repeticiones, como (a+)+.',
+    'outside_rests' => 'mclo.gs pidió una pausa o no responde. El panel volverá a pedirlo por sí solo.',
+    'log_asked' => 'Retiró el enlace al registro :file, aún pendiente de borrar en mclo.gs',
+    'mail_subject' => 'Un registro compartido sigue en mclo.gs',
+    'mail_text' => 'El registro :file debía borrarse en mclo.gs, pero mclo.gs no lo hizo, aunque el panel lo pidió una y otra vez. Quien tenga este enlace aún puede leerlo:',
+    'mail_do' => 'El panel ya no lo pide por sí solo. Un administrador puede intentarlo de nuevo en la administración, en la página Logs. Si no, pide a mclo.gs que lo borre.',
+    'going' => 'Registros compartidos aún en mclo.gs: :count. Sin esta extensión nadie pide que se borren. Retíralos primero, o elimínala otra vez en 15 minutos. Sus claves quedan en la tabla logsx_sent.',
 ];

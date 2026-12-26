@@ -27,4 +27,10 @@ return [
     'outside_no_key' => 'mclo.gs hat für dieses Log keinen Schlüssel gegeben, darum lässt es sich von hier nicht zurücknehmen. Es endet dort, wenn es niemand mehr ansieht.',
     'outside_unsure' => 'Von mclo.gs kam keine Antwort. Das Log kann trotzdem dort liegen und lässt sich dann von hier nicht zurücknehmen.',
     'rules_slow' => 'Regel :rule: match braucht bei manchen Zeilen viel zu lange. Meist liegt es an Wiederholungen in Wiederholungen wie (a+)+.',
+    'outside_rests' => 'mclo.gs hat um eine Pause gebeten oder antwortet nicht. Das Panel fragt von selbst wieder.',
+    'log_asked' => 'Den Link zum Log :file zurückgezogen, das bei mclo.gs noch zu löschen ist',
+    'mail_subject' => 'Ein geteiltes Log liegt noch bei mclo.gs',
+    'mail_text' => 'Das Log :file sollte bei mclo.gs gelöscht werden, aber mclo.gs hat es nicht getan, obwohl das Panel immer wieder gefragt hat. Jeder mit diesem Link kann es noch lesen:',
+    'mail_do' => 'Das Panel fragt nicht mehr von selbst. Ein Administrator kann es im Adminbereich auf der Seite Logs erneut versuchen. Sonst bitte mclo.gs, es zu löschen.',
+    'going' => 'Geteilte Logs noch bei mclo.gs: :count. Ohne diese Erweiterung bittet niemand um ihre Löschung. Zieh sie zuerst zurück, oder entferne sie binnen 15 Minuten noch einmal. Die Schlüssel bleiben in der Tabelle logsx_sent.',
 ];

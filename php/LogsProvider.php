@@ -6,9 +6,13 @@ namespace Logs;
 
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Translation\FileLoader;
+use Pterodactyl\Events\Extensions\ExtensionRemoving;
 use Pterodactyl\Extensions\ExtensionProvider;
+use Pterodactyl\Models\Server;
 use Pterodactyl\Models\Subuser;
+use Pterodactyl\Models\User;
 use Pterodactyl\Services\Extensions\ExtensionSettingsDefinition;
 
 final class LogsProvider extends ExtensionProvider
@@ -33,15 +37,27 @@ final class LogsProvider extends ExtensionProvider
         $ends = function (Subuser $subuser): void {
             [$user, $server] = [$subuser->user_id, $subuser->server_id];
             DB::afterCommit(function () use ($user, $server): void {
+                // Removing the extension takes the right away as well, and by then its files are gone.
+                if (! class_exists(Share::class)) {
+                    return;
+                }
                 foreach (Share::query()->where('server_id', $server)->where('user_id', $user)->where('ends_at', '>', now())->get() as $share) {
                     if (! $share->allowed()) {
-                        $share->finish();
+                        $share->finish('right');
                     }
                 }
             });
         };
         Subuser::updated($ends);
         Subuser::deleted($ends);
+        // The links go with the row of the server, and with them everything here. The key to a log at mclo.gs stays, and is used by the cleaning.
+        Server::deleted(static fn (Server $server) => rescue(fn () => Sent::endAll('server_id', $server->id, 'server')));
+        User::deleted(static fn (User $user) => rescue(fn () => Sent::endAll('user_id', $user->id, 'person')));
+        Event::listen(static function (ExtensionRemoving $event): void {
+            if ($event->manifest->id === 'logs') {
+                Going::ask();
+            }
+        });
         $this->registerCommands([CleanCommand::class]);
         $this->registerSchedule(fn (Schedule $schedule) => $schedule->command('logs:clean')->everyTenMinutes()->when(CleanCommand::waits(...))->withoutOverlapping(10)->runInBackground());
     }

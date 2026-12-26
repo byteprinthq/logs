@@ -27,4 +27,10 @@ return [
     'outside_no_key' => 'mclo.gs gave no key for this log, so it cannot be taken back from here. It ends there when nobody looks at it any more.',
     'outside_unsure' => 'No answer came from mclo.gs. The log may lie there all the same, and then it cannot be taken back from here.',
     'rules_slow' => 'Rule :rule: match takes far too long on some lines. Repeats inside repeats, such as (a+)+, are the usual reason.',
+    'outside_rests' => 'mclo.gs asked for a pause or does not answer. The panel asks again by itself.',
+    'log_asked' => 'Withdrew the link to the log :file, which is still to be deleted at mclo.gs',
+    'mail_subject' => 'A shared log still lies at mclo.gs',
+    'mail_text' => 'The log :file was to be deleted at mclo.gs, but mclo.gs did not do it, although the panel asked again and again. Everybody with this link can still read it:',
+    'mail_do' => 'The panel no longer asks by itself. An administrator can try again in the admin area, on the page Logs. Otherwise, ask mclo.gs to delete it.',
+    'going' => 'Shared logs still at mclo.gs: :count. Without this extension nobody asks for them to be deleted. Withdraw them first, or remove it again within 15 minutes. Their keys stay in the table logsx_sent.',
 ];

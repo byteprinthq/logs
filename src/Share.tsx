@@ -1,6 +1,6 @@
 import { Alert, Button, bytesToString, Checkbox, Dialog, http, Input, Label, queryClient, Select, Spinner, toast } from '@pterodactyl/sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { address, refresh, seen, useShares, why, type Kind, type Preview, type Shared } from './api';
+import { address, refresh, seen, useShares, why, type Kind, type Open, type Preview, type Shared } from './api';
 import { fold } from './log';
 import LineList, { type ListHandle } from './LineList';
 import { copy } from './Viewer';
@@ -226,9 +226,11 @@ export function SharedDialog({ uuid, onClose }: { uuid: string; onClose: () => v
     const withdraw = async (one: Shared) => {
         setBusy(one.id);
         try {
-            await http.delete(`${address(uuid)}/shares/${one.id}`, { timeout: 40_000 });
-            queryClient.setQueryData<Shared[]>(['logs', uuid, 'shares'], (all) => all?.filter((other) => other.id !== one.id));
-            toast.success(t('withdrawn'));
+            const { status } = await http.delete(`${address(uuid)}/shares/${one.id}`, { timeout: 40_000 });
+            queryClient.setQueryData<{ shares: Shared[]; open: Open[] }>(['logs', uuid, 'shares'], (all) => all && { ...all, shares: all.shares.filter((other) => other.id !== one.id) });
+            // 202: over here, but mclo.gs has not deleted it yet.
+            if (status === 202) toast.info(t('withdraw_open'));
+            else toast.success(t(one.outside ? 'withdrawn_outside' : 'withdrawn'));
         } catch (problem) {
             toast.error(why(problem));
         } finally {
@@ -246,11 +248,11 @@ export function SharedDialog({ uuid, onClose }: { uuid: string; onClose: () => v
                     </div>
                 ) : error ? (
                     <p role='alert'>{why(error)}</p>
-                ) : !data.length ? (
+                ) : !data.shares.length ? (
                     <p className='logsx-quiet'>{t('no_links')}</p>
                 ) : (
                     <ul>
-                        {data.map((one) => (
+                        {data.shares.map((one) => (
                             <li key={one.id}>
                                 <div>
                                     <a href={one.link} target='_blank' rel='noreferrer noopener'>
@@ -264,7 +266,7 @@ export function SharedDialog({ uuid, onClose }: { uuid: string; onClose: () => v
                                 </div>
                                 {sure === one.id ? (
                                     <div className='logsx-links-actions logsx-rise' role='group' aria-label={t('withdraw')}>
-                                        <p>{t('withdraw_sure')}</p>
+                                        <p>{t(one.outside ? 'withdraw_sure_outside' : 'withdraw_sure')}</p>
                                         <Button.Text size='small' autoFocus disabled={busy !== null} onClick={() => setSure(null)}>{t('back')}</Button.Text>
                                         <Button.Danger size='small' isLoading={busy === one.id} disabled={busy !== null} onClick={() => void withdraw(one)}>
                                             {t('withdraw')}
@@ -285,6 +287,26 @@ export function SharedDialog({ uuid, onClose }: { uuid: string; onClose: () => v
                             </li>
                         ))}
                     </ul>
+                )}
+                {data && data.open.length > 0 && (
+                    <section className='logsx-open-there'>
+                        <h3>{t('open_there')}</h3>
+                        <p className='logsx-quiet'>{t('open_there_about')}</p>
+                        <ul>
+                            {data.open.map((one) => (
+                                <li key={one.id}>
+                                    <div>
+                                        <a href={one.link} target='_blank' rel='noreferrer noopener'>
+                                            <bdi>{seen(one.path)}</bdi>
+                                        </a>
+                                        <span className='logsx-quiet'>
+                                            {one.reason && t(`reason_${one.reason}`)} {t('ended_when', { when: when(one.since, locale) })} {one.left && t('left_there')}
+                                        </span>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
                 )}
             </div>
             <Dialog.Footer>

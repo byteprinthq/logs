@@ -27,4 +27,10 @@ return [
     'outside_no_key' => 'mclo.gs n’a pas donné de clé pour ce journal, il ne peut donc pas être retiré d’ici. Il y expire quand plus personne ne le consulte.',
     'outside_unsure' => 'mclo.gs n’a pas répondu. Le journal s’y trouve peut-être quand même, et ne peut alors pas être retiré d’ici.',
     'rules_slow' => 'Règle :rule : match prend beaucoup trop de temps sur certaines lignes. La cause habituelle est une répétition dans une répétition, comme (a+)+.',
+    'outside_rests' => 'mclo.gs a demandé une pause ou ne répond pas. Le panel redemandera de lui-même.',
+    'log_asked' => 'A retiré le lien vers le journal :file, encore à supprimer chez mclo.gs',
+    'mail_subject' => 'Un journal partagé est toujours chez mclo.gs',
+    'mail_text' => 'Le journal :file devait être supprimé chez mclo.gs, mais mclo.gs ne l’a pas fait, malgré les demandes répétées du panel. Toute personne ayant ce lien peut encore le lire :',
+    'mail_do' => 'Le panel ne redemande plus de lui-même. Un administrateur peut réessayer dans l’administration, à la page Logs. Sinon, demandez à mclo.gs de le supprimer.',
+    'going' => 'Journaux partagés encore chez mclo.gs : :count. Sans cette extension, personne ne demande leur suppression. Retirez-les d’abord, ou supprimez-la de nouveau dans les 15 minutes. Leurs clés restent dans la table logsx_sent.',
 ];

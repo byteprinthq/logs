@@ -11,6 +11,7 @@ function OnConsole() {
 export default definePterodactylExtension({
     setup({ screens, slots }) {
         screens.register('main', () => import('./Page'), { visible: ({ server }) => useOpen('logs', server) });
+        screens.register('owner', () => import('./Owner'));
         slots.register('server.console.before', OnConsole);
     },
 });

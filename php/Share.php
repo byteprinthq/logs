@@ -7,6 +7,7 @@ namespace Logs;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Models\User;
@@ -60,14 +61,15 @@ final class Share extends Model
         return $this->user !== null && $this->server !== null && Owner::shares($this->user, $this->server);
     }
 
-    /** Over for good. What lies at mclo.gs is deleted there by `logs:clean`, which needs the row for that. */
-    public function finish(): void
+    /** Over for good, also here. What lies at mclo.gs is deleted there with the key in the row that is given back. */
+    public function finish(string $reason): ?Sent
     {
-        if (isset($this->address['id'])) {
-            $this->update(['ends_at' => now()->subSecond(), 'text' => (string) gzencode('')]);
-        } else {
+        return DB::transaction(function () use ($reason): ?Sent {
+            $sent = isset($this->address['id']) ? Sent::of($this)?->end($reason) : null;
             $this->delete();
-        }
+
+            return $sent;
+        });
     }
 
     /**
