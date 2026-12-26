@@ -26,6 +26,9 @@ final class Known
     /** Steps the engine may try in one line. By the measure of the built-in rules this is a lot. */
     private const string STEPS = '100000';
 
+    /** How Wings begins its own lines. The name before "Daemon" is the one the owner gave the panel. */
+    private const string DAEMON = '~^(?:container@pterodactyl\~ )?\[[^\[\]]{1,80} Daemon\]:~';
+
     /** @var list<array<string, mixed>> */
     private array $rules;
 
@@ -50,6 +53,9 @@ final class Known
     /** The time was over before the last line. */
     public bool $early = false;
 
+    /** @var array{ready: bool, errors: int, exit: int|null, crashed: bool, memory: bool} what the last run in the lines looked like, for the sentence about the server */
+    public array $run = ['ready' => false, 'errors' => 0, 'exit' => null, 'crashed' => false, 'memory' => false];
+
     private float $left;
 
     /** @param list<array<string, mixed>> $own */
@@ -68,7 +74,7 @@ final class Known
 
     /**
      * @param  list<Part>  $parts  of one file, in their order
-     * @return list<array{id: string, level: string, title: string, do: string, path: string, at: int, line: string, cause: string|null, times: int}>
+     * @return list<array{id: string, level: string, title: string, do: string, path: string, at: int, line: string, cause: string|null, times: int, values: array<string, string>}>
      */
     public function find(array $parts): array
     {
@@ -95,14 +101,15 @@ final class Known
         $ready = -1;
         foreach ($parts as $part) {
             foreach ($part->lines as $n => $line) {
-                if ($line !== '' && preg_match($this->starts, $line)) {
+                if ($line !== '' && preg_match($this->starts, $line, $word, PREG_OFFSET_CAPTURE) && self::isOurs($line, $word[0][1])) {
                     $begin = count($lines);   // an older run is over, what was wrong then may be solved
-                } elseif (str_contains($line, '!') || str_contains($line, 'complete')) {
-                    $ready = preg_match($this->ready, $line) ? count($lines) : $ready;
+                } elseif ((str_contains($line, '!') || str_contains($line, 'complete')) && preg_match($this->ready, $line, $word, PREG_OFFSET_CAPTURE) && self::isOurs($line, $word[0][1])) {
+                    $ready = count($lines);
                 }
                 $lines[] = [$part, $n];
             }
         }
+        $this->run = ['ready' => $ready >= $begin, 'errors' => 0, 'exit' => null, 'crashed' => false, 'memory' => false];
         $found = [];
         $where = [];
         for ($index = $begin, $count = count($lines); $index < $count; $index++) {
@@ -112,10 +119,14 @@ final class Known
                 $this->early = true;
                 break;
             }
+            $this->run['errors'] += $part->marks[$n] === 'e' ? 1 : 0;
+            if (str_contains($line, ' Daemon]:') && preg_match(self::DAEMON, $line) === 1) {
+                $this->end($line);
+            }
             $rules = $line === '' ? [] : (preg_match($this->words, $line) ? $this->rules : $this->always);
             foreach ($rules as $rule) {
                 $values = isset($this->own[$rule['id']]) ? $this->try($rule, $line) : self::fits($rule, $line);
-                if ($values === null) {
+                if ($values === null || ! (isset($this->own[$rule['id']]) ? ! Lines::said($line) : self::isOurs($line, self::place($rule, $line)))) {
                     continue;
                 }
                 $where[$rule['id']][] = $index;
@@ -142,6 +153,7 @@ final class Known
                 'line' => $part->lines[$n],
                 'cause' => ($rule['cause'] ?? false) ? $this->cause($part, $n) : null,
                 'times' => $one['times'],
+                'values' => $one['values'] + (isset($rule['above']) ? $this->above($rule['above'], $lines, $index) : []),
                 'index' => $index,
             ];
         }
@@ -153,6 +165,53 @@ final class Known
 
             return $one;
         }, array_slice($answers, 0, self::MOST));
+    }
+
+    /** Whether the server wrote this, and not a player who wants us to believe so. `$at` is where the words stand that count. */
+    private static function isOurs(string $line, int $at): bool
+    {
+        if (Lines::said($line)) {
+            return false;
+        }
+        $begins = Lines::begins($line);
+
+        return $begins === null || $at <= $begins;
+    }
+
+    /** @param array<string, mixed> $rule one that fits the line */
+    private static function place(array $rule, string $line): int
+    {
+        return preg_match(self::pattern($rule['match']), $line, $found, PREG_OFFSET_CAPTURE) === 1 ? $found[0][1] : 0;
+    }
+
+    /** What Wings writes into the console when a server ends by itself. */
+    private function end(string $line): void
+    {
+        if (preg_match('~Detected server process in a crashed state!~', $line) === 1) {
+            $this->run['crashed'] = true;
+        } elseif (preg_match('~Exit code: (-?\d+)~', $line, $code) === 1) {
+            $this->run['exit'] = (int) $code[1];
+        } elseif (preg_match('~Out of memory: true~', $line) === 1) {
+            $this->run['memory'] = true;
+        }
+    }
+
+    /**
+     * Some programs name the file in one line and the fault in the next.
+     *
+     * @param  list<array{0: Part, 1: int}>  $lines
+     * @return array<string, string>
+     */
+    private function above(string $match, array $lines, int $index): array
+    {
+        for ($n = $index; $n >= max(0, $index - 2); $n--) {
+            [$part, $at] = $lines[$n];
+            if (@preg_match(self::pattern($match), $part->lines[$at], $found) === 1 && self::isOurs($part->lines[$at], 0)) {
+                return array_filter($found, fn (int|string $name): bool => is_string($name), ARRAY_FILTER_USE_KEY);
+            }
+        }
+
+        return [];
     }
 
     /**

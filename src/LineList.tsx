@@ -29,6 +29,8 @@ interface Props {
     onCopy?: () => void;
     before?: ReactNode;
     after?: ReactNode;
+    /** Opens at its first line instead of its last. */
+    fromTop?: boolean;
     className?: string;
     ref?: Ref<ListHandle>;
 }
@@ -41,8 +43,8 @@ const MORE = 12;
 const escape = (text: string) => text.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
 
 /** Shows any number of lines: only those in view are drawn. */
-export default function LineList({ lines, marks, places, rows, label, times = true, wrap = true, needle = '', marker, current, picked, onPick, onOpen, onAtEnd, onCopy, before, after, className = '', ref }: Props) {
-    const { t } = useWords();
+export default function LineList({ lines, marks, places, rows, label, times = true, wrap = true, needle = '', marker, current, picked, onPick, onOpen, onAtEnd, onCopy, before, after, fromTop = false, className = '', ref }: Props) {
+    const { t, locale } = useWords();
     const box = useRef<HTMLDivElement>(null);
     const body = useRef<HTMLDivElement>(null);
     const ruler = useRef<HTMLSpanElement>(null);
@@ -50,7 +52,7 @@ export default function LineList({ lines, marks, places, rows, label, times = tr
     const [columns, setColumns] = useState(0);
     // Letters twice as wide as others break the grid: such lines are measured.
     const [measured, setMeasured] = useState<ReadonlyMap<string, number>>(new Map());
-    const atEnd = useRef(true);
+    const atEnd = useRef(!fromTop);
 
     useLayoutEffect(() => {
         const outside = box.current!;
@@ -196,7 +198,7 @@ export default function LineList({ lines, marks, places, rows, label, times = tr
                     const style = { transform: `translateY(${tops[index]}px)` };
                     if (row.steps) {
                         return (
-                            <button key={`s${row.line}`} type='button' className='logsx-steps' style={style} data-row={index} onClick={() => onOpen?.(row.head)}>
+                            <button key={`s${row.line}`} type='button' className='logsx-steps' dir={locale.startsWith('ar') ? 'rtl' : undefined} style={style} data-row={index} onClick={() => onOpen?.(row.head)}>
                                 <ChevronRight aria-hidden />
                                 {t('steps', { count: row.steps })}
                             </button>

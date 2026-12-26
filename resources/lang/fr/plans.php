@@ -8,4 +8,6 @@ return [
     'outside' => 'Envoi vers mclo.gs',
     'outside_help' => 'Seulement si c’est aussi activé pour le panel.',
     'closing.stays' => 'Les liens déjà créés fonctionnent jusqu’à leur fin. Pour en retirer un plus tôt, la page doit être rouverte.',
+    'repairs' => 'Réparations en un clic',
+    'repairs_help' => 'Seulement si c’est aussi activé pour le panneau. Ce qui a été réparé peut toujours être annulé.',
 ];

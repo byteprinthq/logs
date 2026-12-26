@@ -112,6 +112,7 @@
 }
 .logsx-problems-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
@@ -452,6 +453,7 @@
     height: 20px;
     padding-inline-start: 40px;
     color: var(--logsx-quiet);
+    font-family: var(--font-sans);
     font-size: 12.5px;
     cursor: pointer;
     transition: color 140ms ease-out;
@@ -460,6 +462,9 @@
     width: 14px;
     height: 14px;
     transition: transform 140ms ease-out;
+}
+.logsx-steps[dir='rtl'] svg {
+    scale: -1 1;
 }
 .logsx-steps:hover {
     color: var(--foreground);
@@ -475,6 +480,7 @@
     border: 1px solid var(--border);
     border-radius: 6px;
     color: var(--foreground);
+    font-family: var(--font-sans);
     font-size: 12px;
     line-height: 16px;
     cursor: pointer;
@@ -581,6 +587,21 @@
     white-space: nowrap;
 }
 
+/* The panel's box keeps its text left and its close button right in every language. Not :dir(rtl): the build turns that into :lang(), and the page does not say its language. */
+[role='dialog'][data-logs] [data-part='title'] {
+    padding-inline-end: 28px;
+}
+[dir='rtl'] [role='dialog'][data-logs] {
+    text-align: start;
+}
+[dir='rtl'] [role='dialog'][data-logs] [data-part='title'] {
+    padding-inline: 0 44px;
+}
+[dir='rtl'] [role='dialog'][data-logs] [data-part='close'] {
+    right: auto;
+    left: 0;
+}
+
 /* Sharing */
 .logsx-sharing {
     display: grid;
@@ -680,11 +701,217 @@
 .logsx-hint {
     margin-bottom: 12px;
 }
+.logsx-hint-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    margin-top: 6px;
+}
 .logsx-hint-link {
-    display: inline-block;
-    margin-top: 4px;
     text-decoration: underline;
     text-underline-offset: 3px;
+}
+
+/* How the server is */
+.logsx-problems-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px 8px;
+}
+.logsx-state {
+    margin-top: 10px;
+    line-height: 1.5;
+}
+.logsx-state-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+}
+.logsx-state-line .logsx-dot {
+    margin-inline-end: 10px;
+    vertical-align: 1px;
+}
+.logsx-state-line strong {
+    font-weight: 600;
+}
+.logsx-state-line > span {
+    color: var(--logsx-quiet);
+    font-size: 14px;
+}
+.logsx-state-line .logsx-link {
+    font-size: 14px;
+}
+.logsx-state-why {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 12px 28px;
+    margin-top: 8px;
+    font-size: 14px;
+}
+.logsx-state-why h3,
+.logsx-repaired h3 {
+    font-size: 14px;
+    font-weight: 600;
+}
+.logsx-state-why li {
+    margin-top: 4px;
+    color: var(--logsx-quiet);
+    overflow-wrap: anywhere;
+}
+
+/* Repairs */
+.logsx-finding-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    margin-top: 8px;
+}
+.logsx-repairing p,
+.logsx-repaired p,
+.logsx-own p {
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+.logsx-sharing [role='alert'] {
+    color: var(--logsx-error);
+}
+.logsx-pick {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+}
+.logsx-pick legend {
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+.logsx-pick label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: border-color 140ms ease-out;
+}
+.logsx-pick label[data-picked] {
+    border-color: var(--primary);
+}
+.logsx-pick label:focus-within {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+}
+.logsx-pick input {
+    position: absolute;
+    opacity: 0;
+}
+.logsx-changes {
+    display: grid;
+    gap: 10px;
+    max-height: 40vh;
+    overflow: auto;
+}
+.logsx-changes > li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+}
+.logsx-change-line {
+    min-width: 2ch;
+    padding-top: 6px;
+    color: var(--logsx-quiet);
+    font: 13px/20px var(--font-mono);
+    text-align: end;
+}
+.logsx-change {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+.logsx-change > div {
+    display: grid;
+    grid-template-columns: 9ch minmax(0, 1fr);
+    gap: 10px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-inline-start: 3px solid var(--logsx-error);
+    border-radius: 6px;
+}
+.logsx-change > div[data-side='after'] {
+    border-inline-start-color: #2f9e5b;
+}
+.logsx-change dt {
+    color: var(--logsx-quiet);
+    font-size: 13px;
+    line-height: 20px;
+}
+.logsx-change dd,
+.logsx-quote {
+    font: 13px/20px var(--font-mono);
+    font-variant-ligatures: none;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.logsx-repaired {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+.logsx-repaired li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 16px;
+    padding-block: 8px;
+    font-size: 14px;
+}
+.logsx-repaired li > div:first-child {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+/* Another log */
+.logsx-own > div {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+    min-width: 0;
+}
+.logsx-own > div > * {
+    max-width: 100%;
+}
+.logsx-own input:not([type='file']) {
+    width: 100%;
+}
+.logsx-own textarea {
+    width: 100%;
+    height: min(26vh, 220px);
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--background);
+    color: var(--foreground);
+    font: 13px/20px var(--font-mono);
+    resize: vertical;
+}
+.logsx-own textarea:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+}
+.logsx-own .logsx-findings {
+    width: 100%;
+}
+.logsx-quote {
+    margin-top: 4px;
+    color: var(--logsx-quiet);
 }
 
 @media (max-width: 1023px) {
@@ -742,8 +969,27 @@
     }
     .logsx-actions > *,
     .logsx-problems-head button,
+    .logsx-finding-foot > *,
+    .logsx-state-line .logsx-link,
+    .logsx-repaired button,
+    .logsx-hint-foot > *,
     .logsx-links-actions button {
         min-height: 40px;
+    }
+    .logsx-problems-buttons {
+        flex: 1 1 100%;
+    }
+    .logsx-problems-buttons > * {
+        flex: 1 1 auto;
+    }
+    .logsx-finding-foot > a,
+    .logsx-hint-link {
+        display: inline-flex;
+        align-items: center;
+    }
+    .logsx-change > div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
     }
     .logsx-lines {
         height: 70vh;
@@ -787,6 +1033,7 @@
     .logsx-times,
     .logsx-down,
     .logsx-hit,
+    .logsx-pick label,
     .logsx-files-now svg,
     .logsx-files[data-open] .logsx-files-all,
     .logsx-rise,

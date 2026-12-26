@@ -21,6 +21,10 @@
         "outside": {
             "type": "switch",
             "default": true
+        },
+        "repairs": {
+            "type": "switch",
+            "default": true
         }
     }
 }

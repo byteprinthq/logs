@@ -1,21 +1,39 @@
-import { Button, Card, Spinner } from '@pterodactyl/sdk';
-import { useState } from 'react';
+import { Button, Card, PanelLink, Spinner, useServerWebsocketEvent } from '@pterodactyl/sdk';
+import { useEffect, useRef, useState } from 'react';
 import { CONSOLE, seen, useCheck, why, type Finding } from './api';
+import { useOpen } from './plans';
+import { RepairDialog, RepairedList } from './Repairs';
+import StateLine from './StateLine';
 import { useWords } from './words';
 
 interface Props {
     uuid: string;
+    identifier: string;
     /** Empty: the newest log, its crash report and the console. */
     path: string | null;
     onGo: (path: string, at: number) => void;
     onShare?: () => void;
+    onOwn: () => void;
 }
 
 /** What went wrong, in plain words, each with the line that proves it. */
-export default function Problems({ uuid, path, onGo, onShare }: Props) {
+export default function Problems({ uuid, identifier, path, onGo, onShare, onOwn }: Props) {
     const { t } = useWords();
     const { data, error, isPending, isFetching, refetch } = useCheck(uuid, path);
     const [all, setAll] = useState(false);
+    const [repairing, setRepairing] = useState<Finding | null>(null);
+    const asks = useOpen('helper', uuid) && !!data?.asks;
+    // Started, running or ended: what stands here is about the run before. A moment later the log is written.
+    const again = useRef<number | undefined>(undefined);
+    const known = useRef<string | null>(null);
+    useServerWebsocketEvent('status', (status) => {
+        const before = known.current;
+        known.current = status;
+        if (path !== null || before === null || before === status) return;
+        window.clearTimeout(again.current);
+        again.current = window.setTimeout(() => void refetch(), 2500);
+    });
+    useEffect(() => () => window.clearTimeout(again.current), []);
     // The one that matters most stays open. The log below needs the room.
     const few = data && !all ? data.found.slice(0, 1) : (data?.found ?? []);
     const looked = (data?.looked ?? []).map((one) => (one.path === CONSOLE ? t('console') : seen(one.path)));
@@ -24,10 +42,16 @@ export default function Problems({ uuid, path, onGo, onShare }: Props) {
         <Card className='logsx-problems'>
             <div className='logsx-problems-head'>
                 <h2>{t('wrong')}</h2>
-                <Button.Text size='small' isLoading={isFetching && !isPending} onClick={() => void refetch()}>
-                    {t('check_again')}
-                </Button.Text>
+                <div className='logsx-problems-buttons'>
+                    <Button.Text size='small' onClick={onOwn}>
+                        {t('own')}
+                    </Button.Text>
+                    <Button.Text size='small' isLoading={isFetching && !isPending} onClick={() => void refetch()}>
+                        {t('check_again')}
+                    </Button.Text>
+                </div>
             </div>
+            {data?.state && <StateLine state={data.state} />}
             {isPending ? (
                 <div className='logsx-checking'>
                     <Spinner size='small' />
@@ -39,7 +63,7 @@ export default function Problems({ uuid, path, onGo, onShare }: Props) {
                 <>
                     <ol className='logsx-findings'>
                         {few.map((one) => (
-                            <Problem key={`${one.id}${one.title}`} one={one} onGo={onGo} />
+                            <Problem key={`${one.id}${one.title}`} one={one} identifier={identifier} asks={asks} onGo={onGo} onRepair={() => setRepairing(one)} />
                         ))}
                     </ol>
                 </>
@@ -98,11 +122,13 @@ export default function Problems({ uuid, path, onGo, onShare }: Props) {
                     </p>
                 )}
             </div>
+            {data?.repaired && <RepairedList uuid={uuid} all={data.repaired} />}
+            {repairing?.repairs?.length ? <RepairDialog uuid={uuid} title={repairing.title} plans={repairing.repairs} running={data?.state ? !data.state.word.startsWith('off') : false} onClose={() => setRepairing(null)} /> : null}
         </Card>
     );
 }
 
-function Problem({ one, onGo }: { one: Finding; onGo: Props['onGo'] }) {
+function Problem({ one, identifier, asks, onGo, onRepair }: { one: Finding; identifier: string; asks: boolean; onGo: Props['onGo']; onRepair: () => void }) {
     const { t } = useWords();
     return (
         <li className='logsx-finding logsx-rise' data-level={one.level}>
@@ -115,6 +141,25 @@ function Problem({ one, onGo }: { one: Finding; onGo: Props['onGo'] }) {
                 {one.line}
                 {one.cause && <span>{one.cause}</span>}
             </button>
+            {(!!one.repairs?.length || asks || one.id === 'eula') && (
+                <div className='logsx-finding-foot'>
+                    {!!one.repairs?.length && (
+                        <Button size='small' className='logsx-foot-button' onClick={onRepair}>
+                            {t('repair')}
+                        </Button>
+                    )}
+                    {one.id === 'eula' && (
+                        <a className='logsx-link' href='https://aka.ms/MinecraftEULA' target='_blank' rel='noreferrer noopener'>
+                            {t('read_licence')}
+                        </a>
+                    )}
+                    {asks && (
+                        <PanelLink className='logsx-link' destination={{ extension: 'helper', screen: 'main', params: { id: identifier }, search: { logs: one.id } }}>
+                            {t('ask_helper')}
+                        </PanelLink>
+                    )}
+                </div>
+            )}
             {one.times > 1 && <p className='logsx-often'>{t('often', { count: one.times })}</p>}
         </li>
     );

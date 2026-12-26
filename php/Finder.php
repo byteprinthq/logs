@@ -29,6 +29,17 @@ final readonly class Finder
         return Cache::remember($key, 8, fn (): array => $this->walk($server));
     }
 
+    /** @return list<string> the newest log, and the crash report that belongs to it */
+    public function newest(Server $server): array
+    {
+        $files = $this->all($server);
+        $log = array_find($files, fn (array $file): bool => $file['kind'] === 'log' && $file['size'] > 0);
+        // An old crash says nothing about today.
+        $crash = array_find($files, fn (array $file): bool => $file['kind'] === 'crash' && ($log === null || strtotime($file['at']) > strtotime($log['at']) - 600));
+
+        return array_values(array_filter([$log['path'] ?? null, $crash['path'] ?? null]));
+    }
+
     /** What kind of log a path is, or null when it is none: only logs are read and shared here, never other files. */
     public static function kind(Server $server, string $path): ?string
     {

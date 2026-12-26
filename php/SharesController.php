@@ -31,7 +31,7 @@ final class SharesController
         $this->may($request, $server);
         // Said before the work of a preview, not after the person has looked through it.
         $this->room($server);
-        $asked = $request->validate(['path' => 'required|string|max:2048', 'to' => 'nullable|integer|min:1', 'words' => 'array|max:20', 'words.*' => ['string', 'min:2', 'max:100', 'not_regex:/[\r\n\x00]/']]);
+        $asked = $request->validate(['path' => 'required|string|max:2048', 'to' => 'nullable|integer|min:1|max:1125899906842624', 'words' => 'array|max:20', 'words.*' => ['string', 'min:2', 'max:100', 'not_regex:/[\r\n\x00]/']]);
         $user = $request->user();
         $reader = new Reader($server, $user);
         if ($asked['path'] === 'console') {

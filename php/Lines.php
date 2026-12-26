@@ -99,6 +99,34 @@ final class Lines
         return self::seen((string) preg_replace('~[\x00-\x08\x0b-\x1f\x7f]~', '', $line));
     }
 
+    /**
+     * Whether a player speaks in this line, or it is about one: chat, commands, joining. Nothing in it is ever a fault, whatever it says.
+     * The shapes stand in data/rules.json, because the console page needs them, too.
+     */
+    public static function said(string $line): bool
+    {
+        static $shapes = null;
+        $shapes ??= '~'.implode('|', json_decode((string) file_get_contents(__DIR__.'/../data/rules.json'), true, flags: JSON_THROW_ON_ERROR)['said']).'~';
+
+        return preg_match($shapes, $line) === 1;
+    }
+
+    /**
+     * Where the message begins in a line of level INFO or below, null in any other line. Chat plugins write in shapes of their own, but there is always
+     * a name in front, so a fault that is only information has to stand at the very beginning.
+     */
+    public static function begins(string $line): ?int
+    {
+        if (preg_match(self::LEVEL, $line, $found, PREG_OFFSET_CAPTURE) !== 1 || ! in_array(self::LEVELS[strtoupper(end($found)[0])], ['i', 'd'], true)) {
+            return null;
+        }
+        $from = end($found)[1] + strlen(end($found)[0]);
+        // "INFO]: ", "INFO] [minecraft/DedicatedServer]: ", "Info] ", and what may stand before the reason itself.
+        preg_match('~\G[^\]\s:]*+\]?(?:\s\[[\w$]+[/.][\w$./ -]*\])?[\s:|-]*+(?:Disconnecting .{1,300}?: |[\w.]+(?: \(/[^)]*\))? lost connection: (?=Outdated )|(?:Caused by: )?(?:[\w$]+\.){2,}[\w$]+: )?~', $line, $head, 0, $from);
+
+        return $from + strlen($head[0] ?? '');
+    }
+
     public static function mark(string $line, string $before = 'n'): string
     {
         if ($line === '') {
@@ -111,9 +139,11 @@ final class Lines
             return 'c';
         }
         if (preg_match(self::LEVEL, $line, $found)) {
-            return self::LEVELS[strtoupper(end($found))];
+            $level = self::LEVELS[strtoupper(end($found))];
+
+            return ($level === 'e' || $level === 'w') && self::said($line) ? 'n' : $level;
         }
 
-        return preg_match(self::FAILED, $line) ? 'e' : 'n';
+        return preg_match(self::FAILED, $line) && ! self::said($line) ? 'e' : 'n';
     }
 }

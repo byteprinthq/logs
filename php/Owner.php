@@ -15,7 +15,7 @@ use Pterodactyl\Services\Extensions\ExtensionSettingDefinition as Setting;
 final class Owner
 {
     /** @var array<string, mixed> */
-    private const array DEFAULTS = ['places' => [], 'megabytes' => 1024, 'hint' => true, 'own_rules' => '', 'share_on' => true, 'share_days' => 30, 'mclogs' => false];
+    private const array DEFAULTS = ['places' => [], 'megabytes' => 1024, 'hint' => true, 'repairs' => true, 'own_rules' => '', 'share_on' => true, 'share_days' => 30, 'mclogs' => false];
 
     /** @return list<Setting> */
     public static function form(): array
@@ -31,6 +31,7 @@ final class Owner
             }], 100),
             $make('megabytes', ['integer', 'min:1', 'max:20480'])->field('number'),
             $make('hint', ['boolean'])->field('toggle'),
+            $make('repairs', ['boolean'])->field('toggle'),
             $make('own_rules', [function (string $field, mixed $value, Closure $fail): void {
                 try {
                     Known::read((string) $value);
@@ -99,6 +100,22 @@ final class Owner
         } catch (Unfit) {
             return [];   // written past the form, for example into the database
         }
+    }
+
+    /**
+     * What the console page has to know before it asks anything. Null, and so nothing at all in the panel's answer, as long as the owner changed nothing.
+     *
+     * @return array{hint: bool, words: list<string>}|null
+     */
+    public static function along(User $user, Server $server): ?array
+    {
+        $hint = (bool) self::get('hint');
+        if ($hint && trim((string) self::get('own_rules')) === '' || ! array_all(['file.read', 'file.read-content'], fn (string $right): bool => $user->can($right, $server))) {
+            return null;
+        }
+        $words = $hint ? array_merge(...array_column(array_filter(self::rules(), fn (array $rule): bool => $rule['level'] !== 'hint'), 'has'), ...[[]]) : [];
+
+        return ['hint' => $hint, 'words' => array_slice(array_values(array_unique(array_map(fn (string $word): string => mb_substr($word, 0, 200), $words))), 0, 300)];
     }
 
     /** @param string ...$rights all of them are needed */

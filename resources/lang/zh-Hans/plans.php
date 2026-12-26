@@ -8,4 +8,6 @@ return [
     'outside' => '发送到 mclo.gs',
     'outside_help' => '仅当面板中也开启时可用。',
     'closing.stays' => '已创建的链接到期前继续有效。要提前撤回，需要重新开放此页面。',
+    'repairs' => '一键修复',
+    'repairs_help' => '仅在面板也启用时有效。已修复的内容始终可以撤销。',
 ];

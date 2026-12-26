@@ -20,3 +20,13 @@ Redirecting stderr to '/home/container/Steam/logs/stderr.txt'
 [2026-12-23 12:00:00] Checking for available updates...
 npm warn deprecated inflight@1.0.6: This module is not supported
 [      resources] Started resource mapmanager
+[00:55:58] [main/INFO]: Option 'mixin.entity.collisions.fluid' requires 'mixin.util.block_tracking=true' but found 'false'. Setting 'mixin.entity.collisions.fluid=false'.
+[00:56:26] [main/WARN]: Failed to load eula.txt
+RakNet.Startup() return code: 0 (0 means success)
+npm warn EBADENGINE Unsupported engine {
+[12:01:20] [Server thread/INFO]: <Steve> bash: line 1: ./server: No such file or directory
+[12:01:21] [Server thread/INFO]: <Steve> TypeError: Cannot read properties of undefined (reading 'x')
+[12:01:22] [Server thread/INFO]: <Steve> KeyError: 'TOKEN'
+[12:01:23] [Server thread/INFO]: <Alex> Description: Ticking entity
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release

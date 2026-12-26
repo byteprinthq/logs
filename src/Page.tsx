@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 import { CONSOLE, read, useAbout, why } from './api';
 import Files from './Files';
+import Own from './Own';
 import Problems from './Problems';
 import { SharedDialog, ShareDialog } from './Share';
 import Viewer, { type Jump } from './Viewer';
@@ -36,6 +37,7 @@ function Logs() {
     const [jump, setJump] = useState<Jump | null>(() => (search.at !== undefined && Number.isFinite(place) ? { at: place, turn: 0 } : null));
     const [sharing, setSharing] = useState<{ to?: number } | null>(null);
     const [links, setLinks] = useState(false);
+    const [own, setOwn] = useState(false);
 
     // Many servers write no file and have only the console. One that never ran has nothing there either.
     const onlyConsole = data !== undefined && data.files.length === 0 && data.console;
@@ -77,12 +79,17 @@ function Logs() {
                     </div>
                 </Card>
             ) : !open || (nothing && !given) ? (
-                <Alert type='info' className='logsx-none'>
-                    {t('no_files')}
-                </Alert>
+                <div className='logsx-page'>
+                    <Alert type='info' className='logsx-none'>
+                        {t('no_files')}
+                    </Alert>
+                    <div>
+                        <Button.Text className='logsx-foot-button' onClick={() => setOwn(true)}>{t('own')}</Button.Text>
+                    </div>
+                </div>
             ) : (
                 <div className='logsx-page'>
-                    <Problems key={given ?? ''} uuid={uuid} path={given} onGo={go} onShare={data.share?.most ? () => setSharing({}) : undefined} />
+                    <Problems key={given ?? ''} uuid={uuid} identifier={identifier} path={given} onOwn={() => setOwn(true)} onGo={go} onShare={data.share?.most ? () => setSharing({}) : undefined} />
                     <div className='logsx-read'>
                         <Files files={data.files} console={data.console} selected={open} onSelect={select} />
                         <Viewer key={open} uuid={uuid} path={open} jump={jump} onShare={data.share?.most ? (to) => setSharing({ to }) : undefined} />
@@ -90,6 +97,7 @@ function Logs() {
                 </div>
             )}
             {sharing && data?.share && open && <ShareDialog uuid={uuid} path={open} to={sharing.to} days={data.share.days} mclogs={data.share.mclogs} open={data.share.open} most={data.share.most} onClose={() => setSharing(null)} />}
+            {own && <Own uuid={uuid} onClose={() => setOwn(false)} />}
             {links && <SharedDialog uuid={uuid} onClose={() => setLinks(false)} />}
         </ServerContentBlock>
     );

@@ -307,4 +307,256 @@ return [
         'title' => 'El bot pide permisos que no están activados',
         'do' => 'Activa los intents privilegiados en la página de desarrollador del bot, o quítalos del código.',
     ],
+    'java-need' => [
+        'title' => 'Java es demasiado antiguo: :program necesita Java :need',
+        'do' => 'Elige la imagen con Java :need en la página Inicio y vuelve a iniciar el servidor.',
+    ],
+    'java-reader' => [
+        'title' => 'Un programa que lee archivos de Java aún no conoce Java :need',
+        'do' => 'Un plugin, un mod o el Java del servidor es más nuevo que el programa que lo lee. Actualiza el plugin que aparece en las líneas cercanas, o elige una imagen de Java más antigua en la página Inicio.',
+    ],
+    'java-heap' => [
+        'title' => 'Los ajustes de memoria de Java no tienen sentido',
+        'do' => 'Mira -Xms y -Xmx en el comando de inicio, en la página Inicio. Ambos necesitan un tamaño real como 2048M, y -Xms no puede ser mayor que -Xmx.',
+    ],
+    'java-collector' => [
+        'title' => 'El comando de inicio elige dos recolectores de memoria a la vez',
+        'do' => 'Java solo acepta una de las opciones que empiezan por -XX:+Use y acaban en GC. Deja una en el comando de inicio y quita las demás.',
+    ],
+    'java-experimental' => [
+        'title' => 'Java pide permiso para la opción :flag',
+        'do' => 'Pon -XX:+UnlockExperimentalVMOptions delante de ella en el comando de inicio, o quita :flag.',
+    ],
+    'java-class' => [
+        'title' => 'Java no encuentra el programa :class',
+        'do' => 'Java tomó :class por el nombre del programa. A menudo hay un espacio mal puesto en el comando de inicio, o falta -jar antes del archivo. Corrígelo en la página Inicio.',
+    ],
+    'java-args' => [
+        'title' => 'Falta el archivo con las opciones de inicio: :file',
+        'do' => 'El comando de inicio lee sus opciones de este archivo. Con Forge y NeoForge lo crea el instalador: instala el servidor otra vez, o corrige la ruta en la página Inicio.',
+    ],
+    'java-agent' => [
+        'title' => 'Falta un programa auxiliar del comando de inicio o está dañado: :file',
+        'do' => 'Aparece tras -javaagent en el comando de inicio. Sube el archivo otra vez, o quita esa opción.',
+    ],
+    'java-stack' => [
+        'title' => 'Una parte del servidor se llamó a sí misma sin fin',
+        'do' => 'Es un fallo de un plugin, un mod o un paquete de datos. Las líneas de abajo lo nombran. Actualízalo, o quita lo último que añadiste.',
+    ],
+    'zip-broken' => [
+        'title' => 'Un archivo comprimido está dañado o incompleto',
+        'do' => 'Un jar o zip termina antes de tiempo. Las líneas cercanas nombran el archivo. Bórralo y súbelo o descárgalo de nuevo.',
+    ],
+    'certificate' => [
+        'title' => 'No se pudo confiar en el otro lado de una conexión segura',
+        'do' => 'El certificado de esa dirección es autofirmado, ha caducado o es más nuevo que la lista que conoce esta imagen. Comprueba la dirección y elige una imagen más nueva en la página Inicio. No desactives la comprobación.',
+    ],
+    'open-files' => [
+        'title' => 'El servidor mantiene demasiados archivos abiertos',
+        'do' => 'Reinícialo. Si vuelve al cabo de un tiempo, un plugin o script abre archivos y nunca los cierra; si no, el dueño del panel puede subir el límite del nodo.',
+    ],
+    'program-missing' => [
+        'title' => 'El programa :file no está',
+        'do' => 'La instalación no terminó, o el nombre en el comando de inicio está mal. Busca el nombre real en los archivos, o instala el servidor otra vez.',
+    ],
+    'command-missing' => [
+        'title' => 'Esta imagen no tiene un programa llamado :command',
+        'do' => 'Está mal escrito en el comando de inicio, o la imagen de la página Inicio no es la de este servidor.',
+    ],
+    'script-lines' => [
+        'title' => 'El script :file no se puede iniciar',
+        'do' => 'Casi siempre se guardó en Windows y sus líneas terminan de otra forma. Guárdalo con finales de línea de Unix (LF), o revisa la primera línea, que nombra el programa que lo ejecuta.',
+    ],
+    'program-crash' => [
+        'title' => 'El programa se cayó (segmentation fault)',
+        'do' => 'Falló el programa mismo, no un ajuste. Si empezó tras un cambio, deshazlo: el último mod, plugin o actualización. Si puede haber archivos dañados, instala el servidor otra vez.',
+    ],
+    'cpu-old' => [
+        'title' => 'El procesador de esta máquina no conoce una instrucción del programa',
+        'do' => 'El programa se hizo para un procesador más nuevo. Pide al dueño del panel una máquina más nueva, o pregunta si una máquina virtual oculta parte de él.',
+    ],
+    'read-only' => [
+        'title' => 'El servidor no puede escribir en :file',
+        'do' => 'Un servidor solo escribe dentro de su carpeta, /home/container. Corrige la ruta en los ajustes. Si :file está en esa carpeta, el dueño del panel debe revisar el disco del nodo.',
+    ],
+    'node-file' => [
+        'title' => 'El archivo :file no está',
+        'do' => 'Si es el archivo con el que arranca el servidor, corrige su nombre en la página Inicio o súbelo. Si no, falta un archivo del programa: sube el programa completo otra vez.',
+    ],
+    'node-package' => [
+        'title' => 'El archivo package.json no está',
+        'do' => 'npm lo necesita para saber qué programa es. Tus archivos faltan o están una carpeta más adentro. package.json debe estar directamente en la carpeta del servidor.',
+    ],
+    'node-script' => [
+        'title' => 'package.json no dice qué significa :script',
+        'do' => 'Añade una línea para :script en "scripts" de package.json, por ejemplo "node index.js", o inicia el archivo mismo desde la página Inicio.',
+    ],
+    'node-kind' => [
+        'title' => 'El programa mezcla los dos tipos de módulos de Node.js',
+        'do' => 'Para archivos que usan import, pon "type": "module" en package.json o llámalos .mjs. Si la causa es un paquete, usa import en vez de require, o instala una versión más antigua.',
+    ],
+    'node-syntax' => [
+        'title' => 'Un script tiene un error de escritura: :why',
+        'do' => 'Las líneas de arriba nombran el archivo y el lugar. A menudo falta un paréntesis, una coma o una comilla. Si el código no es tuyo, quizá Node.js sea demasiado antiguo para él.',
+    ],
+    'json-broken' => [
+        'title' => 'Un archivo de ajustes en JSON tiene un error de escritura',
+        'do' => 'La línea dice dónde. En JSON cada nombre va entre comillas dobles y no hay coma tras el último elemento. Si el texto venía de Internet, quizá el otro lado respondió otra cosa.',
+    ],
+    'node-memory' => [
+        'title' => 'Node.js se quedó sin memoria',
+        'do' => 'Da más memoria al servidor. Si su límite ya es alto, sube el de Node.js con --max-old-space-size en el comando de inicio. Si se llena una y otra vez, el programa guarda cosas que ya no necesita.',
+    ],
+    'node-version' => [
+        'title' => 'Un paquete necesita otra versión de Node.js: :need',
+        'do' => 'Elige en la página Inicio una imagen con un Node.js adecuado, o instala una versión más antigua del paquete.',
+    ],
+    'node-undefined' => [
+        'title' => 'Un script usó algo que no estaba: :name',
+        'do' => 'Esperaba un valor y no lo recibió, a menudo un ajuste sin rellenar o una respuesta que no llegó. La primera línea de abajo que nombra un archivo tuyo es el lugar.',
+    ],
+    'service-away' => [
+        'title' => 'Nadie responde en :at',
+        'do' => 'El programa quería hablar allí con otro. Comprueba la dirección y el puerto en los ajustes, y que el otro programa funcione. Dentro de un servidor, localhost y 127.0.0.1 son el propio servidor.',
+    ],
+    'python-file' => [
+        'title' => 'El archivo de inicio :file no está',
+        'do' => 'Corrige el nombre del archivo en la página Inicio, o súbelo. Las mayúsculas y minúsculas cuentan.',
+    ],
+    'python-syntax' => [
+        'title' => 'Un archivo de Python tiene un error de escritura: :why',
+        'do' => 'Las líneas de arriba nombran el archivo y la línea. Fíjate en los espacios al principio: Python no acepta mezclar tabuladores y espacios. El código muy antiguo es para Python 2 y hay que sustituirlo.',
+    ],
+    'python-setting' => [
+        'title' => 'Al programa le falta el ajuste :name',
+        'do' => 'Espera una variable con ese nombre. Rellénala en la página Inicio, o en el archivo .env si el programa lo lee.',
+    ],
+    'file-absent' => [
+        'title' => 'El programa buscó un archivo que no está: :file',
+        'do' => 'Suele ser el archivo de ajustes, con un ejemplo al lado. Copia el ejemplo, ponle el nombre correcto y rellénalo.',
+    ],
+    'python-name' => [
+        'title' => 'El paquete :module no tiene :name',
+        'do' => 'Dos versiones no encajan: el programa se escribió para otra versión de :module. Pon la versión necesaria en requirements.txt. Si un archivo tuyo se llama igual que el paquete, cámbiale el nombre.',
+    ],
+    'python-memory' => [
+        'title' => 'Python se quedó sin memoria',
+        'do' => 'Da más memoria al servidor, o haz que el programa trabaje con menos a la vez.',
+    ],
+    'python-list' => [
+        'title' => 'La lista de paquetes :file no está',
+        'do' => 'pip lee en ella qué instalar. Súbela, pon su nombre real en la página Inicio, o crea una vacía si el programa no necesita paquetes.',
+    ],
+    'python-package' => [
+        'title' => 'pip no encontró un paquete adecuado: :package',
+        'do' => 'El nombre o la versión está mal en requirements.txt, o no hay ninguno para esta versión de Python. Compruébalo en pypi.org, o elige otra imagen de Python en la página Inicio.',
+    ],
+    'python-loop' => [
+        'title' => 'Una función de Python se llamó a sí misma sin fin',
+        'do' => 'Las líneas de arriba repiten el lugar. Hay que corregir el programa ahí; si no es tuyo, actualízalo.',
+    ],
+    'node-none' => [
+        'title' => 'npm no conoce el paquete :package',
+        'do' => 'Quizá el nombre está mal escrito, o el paquete se retiró o es privado. Corrígelo en package.json o en la lista de paquetes de la página Inicio.',
+    ],
+    'mod-java' => [
+        'title' => 'El mod :mod necesita Java :need y funciona la versión :have',
+        'do' => 'Elige la imagen con Java :need en la página Inicio y vuelve a iniciar el servidor.',
+    ],
+    'mod-game' => [
+        'title' => 'El mod :mod es para otra versión de Minecraft',
+        'do' => 'El servidor usa :have y el mod quiere :need. Usa el archivo del mod hecho para :have, o quítalo de la carpeta mods.',
+    ],
+    'client-details' => [
+        'title' => 'Un jugador entró sin pasar por el proxy, o el proxy tiene otro secreto',
+        'do' => 'Este servidor solo acepta jugadores que llegan por su proxy. Que entren por la dirección del proxy. Si ya lo hacen, el secreto del servidor y forwarding.secret del proxy no coinciden.',
+    ],
+    'client-session' => [
+        'title' => 'La sesión de :player no era válida',
+        'do' => 'El jugador debe cerrar el juego y el lanzador, abrirlos de nuevo e iniciar sesión. Una copia sin cuenta no puede entrar en un servidor que comprueba las cuentas.',
+    ],
+    'proxy-server' => [
+        'title' => 'El proxy no llega al servidor :name',
+        'do' => 'Mira si :name está en marcha y si su dirección y puerto son correctos en los ajustes del proxy. Entre dos servidores de un panel usa la dirección de la página Red, no localhost.',
+    ],
+    'crash-entity' => [
+        'title' => 'Una cosa del mundo hace caer el servidor (:what)',
+        'do' => 'El informe del fallo la nombra con su lugar, en "Entity Type" o "Block". Actualiza el mod al que pertenece. Haz una copia del mundo antes de quitar nada de él.',
+    ],
+    'crash-report' => [
+        'title' => 'Minecraft se cayó y anotó por qué',
+        'do' => 'Abre :file aquí en los registros. Las primeras líneas dicen qué estaba haciendo, y los nombres de mods o plugins muestran dónde buscar.',
+    ],
+    'fivem-hitch' => [
+        'title' => 'El servidor se paró por momentos, la última vez :ms ms',
+        'do' => 'Los jugadores lo notan como tirones. A menudo un recurso tarda demasiado o espera a la base de datos. Busca en el juego, con el comando resmon, el que más tiempo usa.',
+    ],
+    'fivem-parse' => [
+        'title' => 'Un script del recurso :resource tiene un error de escritura',
+        'do' => 'En :file: :why. Deshaz tu último cambio ahí, o sube el recurso otra vez.',
+    ],
+    'fivem-needs' => [
+        'title' => 'El recurso :resource necesita :need, que no está',
+        'do' => 'Pon :need en la carpeta resources e inícialo antes de :resource en server.cfg.',
+    ],
+    'factorio-newer' => [
+        'title' => 'La partida es de un Factorio más nuevo (:saved) y el servidor tiene :have',
+        'do' => 'Factorio no puede abrir partidas más nuevas. Actualiza el servidor a :saved o posterior, o usa una partida más antigua.',
+    ],
+    'factorio-mod' => [
+        'title' => 'El mod de Factorio :mod tiene un fallo',
+        'do' => 'Actualiza :mod y los mods de los que depende. Si no ayuda, ponlo en false en mods/mod-list.json e inicia de nuevo; sus cosas desaparecen del mapa, así que haz antes una copia.',
+    ],
+    'factorio-map' => [
+        'title' => 'Factorio no puede ejecutar esta partida: :why',
+        'do' => 'Prueba un guardado automático de la carpeta saves. Si los mods cambiaron desde entonces, recupera los que tenía la partida.',
+    ],
+    'zomboid-download' => [
+        'title' => 'Steam no entregó el elemento del Workshop :item (código :code)',
+        'do' => 'Inicia el servidor otra vez. Si sigue, quizá se quitó del Workshop o es privado: mira su página, y quita el número de WorkshopItems si ya no existe.',
+    ],
+    'zomboid-mod' => [
+        'title' => 'El mod de Project Zomboid :mod no está',
+        'do' => 'En los ajustes hay dos listas que van juntas: WorkshopItems lleva el número de su página del Workshop y Mods el nombre :mod. Comprueba que estén ambas.',
+    ],
+    'zomboid-password' => [
+        'title' => 'Project Zomboid espera una contraseña para su administrador',
+        'do' => 'Lo pregunta una vez, en el primer inicio, y solo sigue tras la respuesta. Rellena la contraseña de administrador en la página Inicio, o escríbela dos veces en la consola.',
+    ],
+    'zomboid-world' => [
+        'title' => 'El mundo ya no encaja con los mods',
+        'do' => 'Project Zomboid anota en el mundo qué objetos existen. Desde entonces falta un mod o está roto. Recupera los mods con los que se creó el mundo, o una copia anterior al cambio.',
+    ],
+    'unreal-crash' => [
+        'title' => 'El servidor del juego se cayó (señal :signal)',
+        'do' => 'Las líneas de arriba dicen qué estaba haciendo. Deshaz primero el último cambio: un mod, un ajuste o una actualización. Si no hubo cambios, revisa los archivos del juego instalando de nuevo tras una copia.',
+    ],
+    'unreal-memory' => [
+        'title' => 'El servidor del juego se quedó sin memoria',
+        'do' => 'Pidió :bytes bytes más y no los obtuvo. Da más memoria al servidor. Estos servidores crecen con el mundo y con el tiempo, así que un reinicio diario también ayuda.',
+    ],
+    'unreal-fatal' => [
+        'title' => 'El servidor del juego se rindió con un error propio (:file, línea :line)',
+        'do' => 'La línea siguiente dice qué no pudo hacer. Si nombra un archivo del juego o de un mod, está dañado o no encaja con la versión: actualiza los mods y el servidor.',
+    ],
+    'terraria-world' => [
+        'title' => 'Terraria no puede abrir el mundo',
+        'do' => 'El archivo del mundo está dañado, o se creó con un Terraria más nuevo o con otros mods. Comprueba el nombre del mundo en los ajustes, y recupera una copia si el archivo está roto.',
+    ],
+    'dotnet' => [
+        'title' => 'Esta imagen no tiene un .NET adecuado',
+        'do' => 'Las líneas de abajo nombran, tras "Framework:", la versión que necesita el programa. Elige una imagen con esa versión en la página Inicio.',
+    ],
+    'dotnet-icu' => [
+        'title' => 'A .NET le faltan sus tablas de idiomas',
+        'do' => 'Pon la variable DOTNET_SYSTEM_GLOBALIZATION_INVARIANT a 1 para el servidor, o elige una imagen que incluya ICU. Un administrador puede añadir la variable al egg.',
+    ],
+    'steam-slow' => [
+        'title' => 'Steam no respondió a tiempo',
+        'do' => 'Inicia el servidor de nuevo en unos minutos. Si les pasa a otros servidores del panel, Steam o la red del nodo tiene problemas.',
+    ],
+    'steam-limit' => [
+        'title' => 'Steam rechaza inicios de sesión por un rato, hubo demasiados',
+        'do' => 'Detén el servidor y espera una hora más o menos; cada intento lo alarga. Si el juego se puede descargar sin cuenta, deja vacío el usuario de Steam en la página Inicio.',
+    ],
 ];

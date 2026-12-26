@@ -11,7 +11,6 @@ return [
     'megabytes' => 'Plus grand fichier, en Mo',
     'megabytes_help' => 'Les plus grands ne sont pas ouverts. Les fichiers sont lus par parties, mais le nœud les envoie depuis le début, donc les très grands prennent du temps. Les fichiers compressés sont aussi ouverts jusqu’à cette taille.',
     'hint' => 'Raison sur la console',
-    'hint_help' => 'Quand un serveur est arrêté à cause d’un problème connu, la page de sa console le dit.',
     'own_rules' => 'Règles personnelles',
     'own_rules_help' => 'JSON, une liste de règles comme dans data/rules.json, avec vos propres title et do. Le README montre un exemple. Chaque règle est essayée sur ses lignes de test avant l’enregistrement.',
     'share_on' => 'Liens pour les personnes sans compte',
@@ -20,4 +19,7 @@ return [
     'share_days_help' => 'La personne qui partage choisit une durée jusqu’à celle-ci.',
     'mclogs' => 'Proposer aussi mclo.gs',
     'mclogs_help' => 'Un service tiers pour les journaux Minecraft. Quand une personne le choisit, le texte nettoyé quitte ce panel et reste sur leurs machines jusqu’à 90 jours sans consultation.',
+    'repairs' => 'Réparations en un clic',
+    'repairs_help' => 'Quand une réparation est sûre, les personnes qui ont le droit de la faire à la main voient un bouton. Il montre d’avance ce qui change et peut être annulé pendant 30 jours. Désactivé : seul le conseil est affiché.',
+    'hint_help' => 'Dès qu’un problème connu apparaît dans la console, sa raison s’affiche au-dessus. La page écoute la console déjà ouverte et ne demande que si une règle correspond, ou une fois si le serveur est arrêté.',
 ];

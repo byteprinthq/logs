@@ -307,4 +307,256 @@ return [
         'title' => 'Le bot demande des droits qui ne sont pas activés',
         'do' => 'Activez les intents privilégiés sur la page développeur du bot, ou retirez-les du code.',
     ],
+    'java-need' => [
+        'title' => 'Java est trop ancien : :program demande Java :need',
+        'do' => 'Choisissez l’image avec Java :need sur la page Démarrage, puis relancez le serveur.',
+    ],
+    'java-reader' => [
+        'title' => 'Un programme qui lit des fichiers Java ne connaît pas encore Java :need',
+        'do' => 'Un plugin, un mod ou le Java du serveur est plus récent que le programme qui le lit. Mettez à jour le plugin nommé dans les lignes voisines, ou choisissez une image Java plus ancienne sur la page Démarrage.',
+    ],
+    'java-heap' => [
+        'title' => 'Les réglages de mémoire de Java sont incohérents',
+        'do' => 'Regardez -Xms et -Xmx dans la commande de démarrage sur la page Démarrage. Les deux demandent une vraie taille comme 2048M, et -Xms ne peut pas dépasser -Xmx.',
+    ],
+    'java-collector' => [
+        'title' => 'La commande de démarrage choisit deux ramasse-miettes à la fois',
+        'do' => 'Java n’accepte qu’une seule des options qui commencent par -XX:+Use et finissent par GC. Gardez-en une dans la commande de démarrage et retirez les autres.',
+    ],
+    'java-experimental' => [
+        'title' => 'Java demande une autorisation pour l’option :flag',
+        'do' => 'Placez -XX:+UnlockExperimentalVMOptions devant elle dans la commande de démarrage, ou retirez :flag.',
+    ],
+    'java-class' => [
+        'title' => 'Java ne trouve pas le programme :class',
+        'do' => 'Java a pris :class pour le nom du programme. Souvent, une espace est mal placée dans la commande de démarrage, ou -jar manque devant le fichier. Corrigez cela sur la page Démarrage.',
+    ],
+    'java-args' => [
+        'title' => 'Le fichier des options de démarrage manque : :file',
+        'do' => 'La commande de démarrage lit ses options dans ce fichier. Avec Forge et NeoForge, c’est l’installateur qui le crée : réinstallez le serveur, ou corrigez le chemin sur la page Démarrage.',
+    ],
+    'java-agent' => [
+        'title' => 'Un programme auxiliaire de la commande de démarrage manque ou est abîmé : :file',
+        'do' => 'Il est nommé après -javaagent dans la commande de démarrage. Envoyez de nouveau le fichier, ou retirez cette option.',
+    ],
+    'java-stack' => [
+        'title' => 'Une partie du serveur s’est appelée elle-même sans fin',
+        'do' => 'C’est un défaut d’un plugin, d’un mod ou d’un pack de données. Les lignes en dessous le nomment. Mettez-le à jour, ou retirez ce que vous avez ajouté en dernier.',
+    ],
+    'zip-broken' => [
+        'title' => 'Un fichier compressé est abîmé ou incomplet',
+        'do' => 'Un jar ou un zip s’arrête trop tôt. Les lignes voisines nomment le fichier. Supprimez-le et envoyez-le ou téléchargez-le de nouveau.',
+    ],
+    'certificate' => [
+        'title' => 'L’autre bout d’une connexion sécurisée n’a pas pu être vérifié',
+        'do' => 'Le certificat de cette adresse est auto-signé, expiré, ou plus récent que la liste connue par cette image. Vérifiez l’adresse et choisissez une image plus récente sur la page Démarrage. Ne désactivez pas la vérification.',
+    ],
+    'open-files' => [
+        'title' => 'Le serveur garde trop de fichiers ouverts',
+        'do' => 'Redémarrez-le. Si cela revient après un moment, un plugin ou un script ouvre des fichiers sans les fermer ; sinon, le propriétaire du panneau peut relever la limite du nœud.',
+    ],
+    'program-missing' => [
+        'title' => 'Le programme :file n’est pas là',
+        'do' => 'L’installation ne s’est pas terminée, ou le nom dans la commande de démarrage est faux. Cherchez le vrai nom dans les fichiers, ou réinstallez le serveur.',
+    ],
+    'command-missing' => [
+        'title' => 'Cette image n’a pas de programme nommé :command',
+        'do' => 'Il est mal écrit dans la commande de démarrage, ou l’image choisie sur la page Démarrage ne convient pas à ce serveur.',
+    ],
+    'script-lines' => [
+        'title' => 'Le script :file ne peut pas démarrer',
+        'do' => 'Le plus souvent, il a été enregistré sous Windows et ses lignes finissent autrement. Enregistrez-le avec des fins de ligne Unix (LF), ou vérifiez la première ligne, qui nomme le programme qui l’exécute.',
+    ],
+    'program-crash' => [
+        'title' => 'Le programme a planté (segmentation fault)',
+        'do' => 'C’est le programme lui-même qui a cédé, pas un réglage. Si cela a commencé après un changement, annulez-le : dernier mod, plugin ou mise à jour. Si des fichiers sont peut-être abîmés, réinstallez le serveur.',
+    ],
+    'cpu-old' => [
+        'title' => 'Le processeur de cette machine ignore une instruction du programme',
+        'do' => 'Le programme a été conçu pour un processeur plus récent. Demandez au propriétaire du panneau une machine plus récente, ou si une machine virtuelle en cache une partie.',
+    ],
+    'read-only' => [
+        'title' => 'Le serveur ne peut pas écrire dans :file',
+        'do' => 'Un serveur n’écrit que dans son propre dossier, /home/container. Corrigez le chemin dans les réglages. Si :file se trouve dans ce dossier, le propriétaire du panneau doit examiner le disque du nœud.',
+    ],
+    'node-file' => [
+        'title' => 'Le fichier :file n’est pas là',
+        'do' => 'S’il s’agit du fichier de départ du serveur, corrigez son nom sur la page Démarrage ou envoyez-le. Sinon, il manque un fichier du programme : renvoyez le programme en entier.',
+    ],
+    'node-package' => [
+        'title' => 'Le fichier package.json n’est pas là',
+        'do' => 'npm en a besoin pour connaître le programme. Vos fichiers manquent sans doute, ou se trouvent un dossier trop bas. package.json doit être directement dans le dossier du serveur.',
+    ],
+    'node-script' => [
+        'title' => 'package.json ne dit pas ce que signifie :script',
+        'do' => 'Ajoutez une ligne pour :script sous "scripts" dans package.json, par exemple "node index.js", ou lancez le fichier lui-même depuis la page Démarrage.',
+    ],
+    'node-kind' => [
+        'title' => 'Le programme mélange les deux sortes de modules Node.js',
+        'do' => 'Pour les fichiers qui utilisent import, mettez "type": "module" dans package.json ou nommez-les .mjs. Si un paquet en est la cause, utilisez import au lieu de require, ou installez une version plus ancienne.',
+    ],
+    'node-syntax' => [
+        'title' => 'Un script contient une faute de frappe : :why',
+        'do' => 'Les lignes au-dessus nomment le fichier et l’endroit. Il manque souvent une parenthèse, une virgule ou un guillemet. Si le code n’est pas de vous, Node.js est peut-être trop ancien pour lui.',
+    ],
+    'json-broken' => [
+        'title' => 'Un fichier de réglages en JSON contient une faute de frappe',
+        'do' => 'La ligne dit où. En JSON, chaque nom est entre guillemets doubles, et il n’y a pas de virgule après le dernier élément. Si le texte venait d’Internet, l’autre côté a peut-être répondu autre chose.',
+    ],
+    'node-memory' => [
+        'title' => 'Node.js n’a plus de mémoire',
+        'do' => 'Donnez plus de mémoire au serveur. Si sa limite est déjà haute, relevez celle de Node.js avec --max-old-space-size dans la commande de démarrage. Si elle se remplit sans cesse, le programme garde des choses inutiles.',
+    ],
+    'node-version' => [
+        'title' => 'Un paquet demande une autre version de Node.js : :need',
+        'do' => 'Choisissez sur la page Démarrage une image avec un Node.js qui convient, ou installez une version plus ancienne du paquet.',
+    ],
+    'node-undefined' => [
+        'title' => 'Un script a utilisé quelque chose d’absent : :name',
+        'do' => 'Il attendait une valeur et n’en a pas reçu, souvent un réglage non rempli ou une réponse qui n’est pas venue. La première ligne en dessous qui nomme un de vos fichiers est l’endroit.',
+    ],
+    'service-away' => [
+        'title' => 'Personne ne répond à :at',
+        'do' => 'Le programme voulait y parler à un autre. Vérifiez l’adresse et le port dans les réglages, et que l’autre programme fonctionne. Dans un serveur, localhost et 127.0.0.1 désignent le serveur lui-même.',
+    ],
+    'python-file' => [
+        'title' => 'Le fichier de départ :file n’est pas là',
+        'do' => 'Corrigez le nom du fichier sur la page Démarrage, ou envoyez-le. Les majuscules et les minuscules comptent.',
+    ],
+    'python-syntax' => [
+        'title' => 'Un fichier Python contient une faute de frappe : :why',
+        'do' => 'Les lignes au-dessus nomment le fichier et la ligne. Regardez les espaces en début de ligne : Python refuse le mélange de tabulations et d’espaces. Un code très ancien est écrit pour Python 2 et doit être remplacé.',
+    ],
+    'python-setting' => [
+        'title' => 'Il manque au programme le réglage :name',
+        'do' => 'Il attend une variable de ce nom. Remplissez-la sur la page Démarrage, ou dans le fichier .env si le programme en lit un.',
+    ],
+    'file-absent' => [
+        'title' => 'Le programme a cherché un fichier absent : :file',
+        'do' => 'C’est souvent le fichier de réglages, avec un exemple à côté. Copiez l’exemple, donnez-lui le bon nom et remplissez-le.',
+    ],
+    'python-name' => [
+        'title' => 'Le paquet :module n’a pas de :name',
+        'do' => 'Deux versions ne vont pas ensemble : le programme a été écrit pour une autre version de :module. Indiquez la version voulue dans requirements.txt. Si un de vos fichiers porte le nom du paquet, renommez-le.',
+    ],
+    'python-memory' => [
+        'title' => 'Python n’a plus de mémoire',
+        'do' => 'Donnez plus de mémoire au serveur, ou faites traiter moins de choses à la fois par le programme.',
+    ],
+    'python-list' => [
+        'title' => 'La liste des paquets :file n’est pas là',
+        'do' => 'pip y lit ce qu’il faut installer. Envoyez-la, indiquez son vrai nom sur la page Démarrage, ou créez-en une vide si le programme n’a besoin d’aucun paquet.',
+    ],
+    'python-package' => [
+        'title' => 'pip n’a trouvé aucun paquet qui convient : :package',
+        'do' => 'Le nom ou la version est faux dans requirements.txt, ou il n’en existe pas pour cette version de Python. Vérifiez sur pypi.org, ou choisissez une autre image Python sur la page Démarrage.',
+    ],
+    'python-loop' => [
+        'title' => 'Une fonction Python s’est appelée elle-même sans fin',
+        'do' => 'Les lignes au-dessus répètent l’endroit. Le programme doit y être corrigé ; s’il n’est pas de vous, mettez-le à jour.',
+    ],
+    'node-none' => [
+        'title' => 'npm ne connaît pas le paquet :package',
+        'do' => 'Le nom est sans doute mal écrit, ou le paquet a été retiré ou est privé. Corrigez-le dans package.json ou dans la liste des paquets de la page Démarrage.',
+    ],
+    'mod-java' => [
+        'title' => 'Le mod :mod demande Java :need, la version :have est en marche',
+        'do' => 'Choisissez l’image avec Java :need sur la page Démarrage, puis relancez le serveur.',
+    ],
+    'mod-game' => [
+        'title' => 'Le mod :mod est fait pour une autre version de Minecraft',
+        'do' => 'Le serveur tourne en :have, le mod veut :need. Prenez le fichier du mod prévu pour :have, ou retirez-le du dossier mods.',
+    ],
+    'client-details' => [
+        'title' => 'Un joueur a contourné le proxy, ou le proxy a un autre secret',
+        'do' => 'Ce serveur n’accepte que les joueurs venus par son proxy. Faites-les passer par l’adresse du proxy. S’ils le font déjà, le secret du serveur et forwarding.secret du proxy ne sont pas identiques.',
+    ],
+    'client-session' => [
+        'title' => 'La connexion de :player n’était pas valide',
+        'do' => 'Le joueur doit fermer le jeu et le lanceur, les rouvrir et se connecter. Une copie du jeu sans compte ne peut pas rejoindre un serveur qui vérifie les comptes.',
+    ],
+    'proxy-server' => [
+        'title' => 'Le proxy n’atteint pas le serveur :name',
+        'do' => 'Vérifiez que :name fonctionne et que son adresse et son port sont justes dans les réglages du proxy. Entre deux serveurs d’un panneau, utilisez l’adresse de la page Réseau, pas localhost.',
+    ],
+    'crash-entity' => [
+        'title' => 'Une chose dans le monde fait planter le serveur (:what)',
+        'do' => 'Le rapport de plantage la nomme avec sa position, sous "Entity Type" ou "Block". Mettez à jour le mod dont elle vient. Sauvegardez le monde avant d’en retirer quoi que ce soit.',
+    ],
+    'crash-report' => [
+        'title' => 'Minecraft a planté et a noté pourquoi',
+        'do' => 'Ouvrez :file ici dans les journaux. Les premières lignes disent ce qu’il faisait, et les noms de mods ou de plugins montrent où chercher.',
+    ],
+    'fivem-hitch' => [
+        'title' => 'Le serveur s’est figé par moments, :ms ms la dernière fois',
+        'do' => 'Les joueurs le ressentent comme des saccades. Souvent, une ressource est trop lente ou attend la base de données. Cherchez en jeu, avec la commande resmon, celle qui prend le plus de temps.',
+    ],
+    'fivem-parse' => [
+        'title' => 'Un script de la ressource :resource contient une faute de frappe',
+        'do' => 'Dans :file : :why. Annulez votre dernier changement à cet endroit, ou renvoyez la ressource.',
+    ],
+    'fivem-needs' => [
+        'title' => 'La ressource :resource demande :need, qui n’est pas là',
+        'do' => 'Mettez :need dans le dossier resources et lancez-la avant :resource dans server.cfg.',
+    ],
+    'factorio-newer' => [
+        'title' => 'La partie vient d’un Factorio plus récent (:saved), le serveur a :have',
+        'do' => 'Factorio ne peut pas ouvrir une sauvegarde plus récente. Mettez le serveur à jour vers :saved ou plus, ou prenez une sauvegarde plus ancienne.',
+    ],
+    'factorio-mod' => [
+        'title' => 'Le mod Factorio :mod a un défaut',
+        'do' => 'Mettez à jour :mod et les mods dont il dépend. Si cela ne suffit pas, mettez-le à false dans mods/mod-list.json et relancez ; ses objets disparaissent de la carte, faites donc d’abord une sauvegarde.',
+    ],
+    'factorio-map' => [
+        'title' => 'Factorio ne peut pas faire tourner cette partie : :why',
+        'do' => 'Essayez une sauvegarde automatique du dossier saves. Si des mods ont changé depuis, remettez ceux avec lesquels elle a été faite.',
+    ],
+    'zomboid-download' => [
+        'title' => 'Steam n’a pas livré l’élément du Workshop :item (code :code)',
+        'do' => 'Relancez le serveur. Si cela reste, l’élément a peut-être été retiré du Workshop ou rendu privé : regardez sa page, et retirez le numéro de WorkshopItems s’il n’existe plus.',
+    ],
+    'zomboid-mod' => [
+        'title' => 'Le mod Project Zomboid :mod n’est pas là',
+        'do' => 'Dans les réglages, deux listes vont ensemble : WorkshopItems contient le numéro de sa page Workshop, Mods contient le nom :mod. Vérifiez que les deux sont remplies.',
+    ],
+    'zomboid-password' => [
+        'title' => 'Project Zomboid attend un mot de passe pour son administrateur',
+        'do' => 'Il le demande une fois, au premier démarrage, et ne continue qu’après la réponse. Remplissez le mot de passe administrateur sur la page Démarrage, ou tapez-le deux fois dans la console.',
+    ],
+    'zomboid-world' => [
+        'title' => 'Le monde ne va plus avec les mods',
+        'do' => 'Project Zomboid note dans le monde quels objets existent. Depuis, un mod manque ou est cassé. Remettez les mods avec lesquels le monde a été créé, ou une sauvegarde d’avant le changement.',
+    ],
+    'unreal-crash' => [
+        'title' => 'Le serveur de jeu a planté (signal :signal)',
+        'do' => 'Les lignes au-dessus disent ce qu’il faisait. Annulez d’abord le dernier changement : mod, réglage ou mise à jour. Sans changement, vérifiez les fichiers du jeu en réinstallant après une sauvegarde.',
+    ],
+    'unreal-memory' => [
+        'title' => 'Le serveur de jeu n’a plus de mémoire',
+        'do' => 'Il a demandé :bytes octets de plus sans les obtenir. Donnez plus de mémoire au serveur. Ces serveurs grossissent avec le monde et avec le temps, un redémarrage quotidien aide donc aussi.',
+    ],
+    'unreal-fatal' => [
+        'title' => 'Le serveur de jeu a abandonné avec une erreur interne (:file, ligne :line)',
+        'do' => 'La ligne suivante dit ce qu’il n’a pas pu faire. Si elle nomme un fichier du jeu ou d’un mod, il est abîmé ou ne va pas avec la version : mettez à jour les mods et le serveur.',
+    ],
+    'terraria-world' => [
+        'title' => 'Terraria ne peut pas ouvrir le monde',
+        'do' => 'Le fichier du monde est abîmé, ou il a été créé avec un Terraria plus récent ou d’autres mods. Vérifiez le nom du monde dans les réglages, et remettez une sauvegarde si le fichier est cassé.',
+    ],
+    'dotnet' => [
+        'title' => 'Cette image n’a pas de .NET qui convient',
+        'do' => 'Les lignes en dessous nomment, après "Framework:", la version demandée. Choisissez une image avec cette version sur la page Démarrage.',
+    ],
+    'dotnet-icu' => [
+        'title' => 'Il manque à .NET ses tables de langues',
+        'do' => 'Mettez la variable DOTNET_SYSTEM_GLOBALIZATION_INVARIANT à 1 pour le serveur, ou choisissez une image qui contient ICU. Un administrateur peut ajouter la variable à l’egg.',
+    ],
+    'steam-slow' => [
+        'title' => 'Steam n’a pas répondu à temps',
+        'do' => 'Relancez le serveur dans quelques minutes. Si d’autres serveurs du panneau l’ont aussi, Steam ou le réseau du nœud a des ennuis.',
+    ],
+    'steam-limit' => [
+        'title' => 'Steam refuse les connexions pour un moment, il y en a eu trop',
+        'do' => 'Arrêtez le serveur et attendez environ une heure ; chaque essai allonge l’attente. Si le jeu se télécharge sans compte, laissez l’utilisateur Steam vide sur la page Démarrage.',
+    ],
 ];

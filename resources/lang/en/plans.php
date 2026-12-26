@@ -8,4 +8,6 @@ return [
     'outside' => 'Sending to mclo.gs',
     'outside_help' => 'Only where it is also switched on for the panel.',
     'closing.stays' => 'Links already made keep working until they end. To take one back earlier, the page has to be open again.',
+    'repairs' => 'Repairs by a press',
+    'repairs_help' => 'Only where it is also switched on for the panel. What was repaired can always be taken back.',
 ];

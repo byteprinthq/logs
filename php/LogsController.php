@@ -9,7 +9,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Pterodactyl\Contracts\Servers\ReadsServerLogs;
 use Pterodactyl\Facades\Activity;
+use Pterodactyl\Facades\Extensions;
 use Pterodactyl\Models\Server;
+use Pterodactyl\Models\User;
 use Pterodactyl\Services\Daemon\DaemonConnection;
 use Pterodactyl\Services\Extensions\ExtensionRepository;
 use Throwable;
@@ -19,6 +21,9 @@ final readonly class LogsController
 {
     /** What the console holds, as if it were a file. */
     private const string CONSOLE = 'console';
+
+    /** The most of a pasted log. */
+    private const int OWN = 4 * 1024 * 1024;
 
     public function __construct(private Finder $finder, private ReadsServerLogs $console) {}
 
@@ -38,7 +43,7 @@ final readonly class LogsController
     public function read(Request $request, Server $server): JsonResponse
     {
         $this->may($request, $server);
-        $asked = $request->validate(['path' => 'required|string|max:2048', 'from' => 'integer|min:0', 'to' => 'integer|min:1', 'at' => 'integer|min:0', 'bytes' => 'integer|min:1024|max:'.Reader::PART]);
+        $asked = $request->validate(['path' => 'required|string|max:2048', 'from' => 'integer|min:0|max:1125899906842624', 'to' => 'integer|min:1|max:1125899906842624', 'at' => 'integer|min:0|max:1125899906842624', 'bytes' => 'integer|min:1024|max:'.Reader::PART]);
         $where = array_map(intval(...), array_intersect_key($asked, ['from' => 0, 'to' => 0, 'at' => 0]));
         abort_if(count($where) > 1, 422);
         $reader = new Reader($server, $request->user());
@@ -69,7 +74,8 @@ final readonly class LogsController
     {
         $this->may($request, $server);
         $asked = $request->validate(['path' => 'nullable|string|max:2048', 'hint' => 'boolean']);
-        if ($request->boolean('hint') && ! Owner::get('hint')) {
+        $hint = $request->boolean('hint');
+        if ($hint && ! Owner::get('hint')) {
             return $this->plain(['found' => [], 'errors' => [], 'looked' => [], 'slow' => [], 'early' => false]);
         }
         $user = $request->user();
@@ -78,9 +84,9 @@ final readonly class LogsController
         $given = $asked['path'] ?? null;
         abort_if($given === self::CONSOLE && ! $sees, 403, Owner::say('not_allowed'));
 
-        $paths = $given === null ? $this->newest($server) : ($given === self::CONSOLE ? [] : [$this->log($server, $given)]);
+        $paths = $given === null ? $this->finder->newest($server) : ($given === self::CONSOLE ? [] : [$this->log($server, $given)]);
         $known = new Known(Owner::rules());
-        $found = $errors = $looked = [];
+        $found = $errors = $looked = $runs = [];
         foreach ($paths as $path) {
             try {
                 $parts = $reader->ends($path);
@@ -95,6 +101,7 @@ final readonly class LogsController
             $end = $parts[count($parts) - 1];
             $looked[] = ['path' => $path, 'whole' => count($parts) === 1 && $end->from === 0];
             $found = [...$found, ...$known->find($parts)];
+            $runs[] = ['path' => $path] + $known->run;
             $errors = [...$errors, ...$this->errors($end)];
         }
         if ($sees && ($given === null || $given === self::CONSOLE)) {
@@ -102,6 +109,7 @@ final readonly class LogsController
                 $part = $reader->console($this->console);
                 $looked[] = ['path' => self::CONSOLE, 'whole' => false];
                 $found = [...$found, ...array_map(fn (array $one): array => ['path' => self::CONSOLE] + $one, $known->find([$part]))];
+                $runs[] = ['path' => self::CONSOLE] + $known->run;
             } catch (Throwable $problem) {
                 if ($given !== null) {
                     throw $problem;
@@ -111,32 +119,87 @@ final readonly class LogsController
 
         $found = array_map(fn (array $one): array => $this->orWebPage($server, $one), $found);
 
-        return $this->plain(['found' => $this->once($found), 'errors' => array_slice($errors, -3), 'looked' => $looked, 'slow' => array_keys($known->slow), 'early' => $known->early]);
-    }
-
-    /** The same thing in the log and in the console is one thing. */
-    private function once(array $found): array
-    {
-        $kept = [];
-        foreach ($found as $one) {
-            $kept[$one['title']] ??= $one;
+        $found = Findings::once($found);
+        $more = [];
+        // The console page only needs the reason. The way out is on the page of the logs.
+        if (! $hint) {
+            $on = Repair::offered($server);
+            $workshop = new Workshop($server, $user);
+            $found = array_map(fn (array $one): array => $one + ['repairs' => $on ? $workshop->plans($one) : []], $found);
+            $more = $given === null ? ['state' => (new State($server))->of($found, $looked, $runs, $this->finder->all($server), $sees), 'repaired' => $this->repaired($server, $user),
+                'asks' => Extensions::isAvailable('helper') && class_exists(\Helper\Finding::class) && $user->can('ext.helper.ask', $server)] : [];
         }
-        $order = ['stop' => 0, 'problem' => 1, 'hint' => 2];
-        $kept = array_values($kept);
-        usort($kept, fn (array $a, array $b): int => $order[$a['level']] <=> $order[$b['level']]);
+        // What stands in a line is the business of the server, not of the page.
+        $found = array_map(fn (array $one): array => array_diff_key($one, ['values' => 0]), $found);
 
-        return array_slice($kept, 0, 12);
+        return $this->plain(['found' => $found, 'errors' => array_slice($errors, -3), 'looked' => $looked, 'slow' => array_keys($known->slow), 'early' => $known->early] + $more);
     }
 
-    /** @return list<string> */
-    private function newest(Server $server): array
+    public function repair(Request $request, Server $server): JsonResponse
     {
-        $files = $this->finder->all($server);
-        $log = array_find($files, fn (array $file): bool => $file['kind'] === 'log' && $file['size'] > 0);
-        // An old crash says nothing about today.
-        $crash = array_find($files, fn (array $file): bool => $file['kind'] === 'crash' && ($log === null || strtotime($file['at']) > strtotime($log['at']) - 600));
+        $this->may($request, $server);
+        $asked = $request->validate(['key' => 'required|string|max:20000']);
+        abort_unless(Repair::offered($server), 403, Owner::say('switched_off'));
+        $repair = (new Workshop($server, $request->user()))->press($asked['key']);
 
-        return array_values(array_filter([$log['path'] ?? null, $crash['path'] ?? null]));
+        return $this->plain(['repair' => $repair->shown($request->user(), $server)]);
+    }
+
+    /** The way back is open also when the owner has switched repairs off in the meantime. */
+    public function back(Request $request, Server $server, int $repair): JsonResponse
+    {
+        $this->may($request, $server);
+
+        return $this->plain(['repair' => (new Workshop($server, $request->user()))->back($repair)->shown($request->user(), $server)]);
+    }
+
+    /** A log somebody pasted or picked. It is looked at and forgotten: nothing of it is stored or written down anywhere. */
+    public function inspect(Request $request, Server $server): JsonResponse
+    {
+        $this->may($request, $server);
+        $asked = $request->validate(['text' => 'required_without:path|nullable|string', 'path' => 'required_without:text|nullable|string|max:2048']);
+        $given = $asked['path'] ?? null;
+        if ($given !== null) {
+            $parts = $this->any($request, $server, (string) $given);
+        } else {
+            $text = (string) $asked['text'];
+            if (strlen($text) > self::OWN) {
+                throw new Refused('own_big', 422, ['size' => (string) (self::OWN / 1024 / 1024)]);
+            }
+            $parts = [Part::of('', 0, $text, strlen($text), carets: Finder::carets($server))];
+        }
+        $known = new Known(Owner::rules());
+        $found = array_map(fn (array $one): array => array_diff_key($one, ['values' => 0]), $known->find($parts));
+        $end = $parts[count($parts) - 1];
+
+        return $this->plain(['found' => $found, 'errors' => $this->errors($end), 'looked' => [['path' => (string) $given, 'whole' => count($parts) === 1 && $end->from === 0]], 'slow' => array_keys($known->slow), 'early' => $known->early]);
+    }
+
+    /**
+     * Any text file of the server the person may open in the file manager, also one that is no log.
+     *
+     * @return list<Part>
+     */
+    private function any(Request $request, Server $server, string $given): array
+    {
+        $path = Path::clean($given);
+        if ($path === '' || in_array('..', explode('/', $path), true) || Hidden::of($server)->has($path)) {
+            throw new Refused('gone', 404);
+        }
+        // Reading a folder would keep the node busy until it gives up.
+        if (! (new Workshop($server, $request->user()))->has($path)) {
+            throw new Refused('gone', 404);
+        }
+        $this->note($request, $server, $path);
+
+        return (new Reader($server, $request->user()))->ends($path);
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function repaired(Server $server, User $user): array
+    {
+        return Repair::query()->where('server_id', $server->id)->where('created_at', '>', now()->subDays(Repair::DAYS))->latest('id')->limit(5)->get()
+            ->map(fn (Repair $one): array => $one->shown($user, $server))->all();
     }
 
     /** The last different errors, for the case that no rule fits. */

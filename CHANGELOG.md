@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.1.0
+
+- Repair by a press where it is certain: it shows exactly what changes, keeps a copy, and can be taken back for 30 days
+- How the server is, in one sentence with what was seen, since when, and what is not known
+- The reason stands above the console as soon as the problem is written there. Other pages of a server ask nothing any more, also when it is off
+- Check any other log: pasted, or a file from your computer or the server. Nothing of it is kept
+- What a player writes in the chat, as a command or as a name is no longer taken for a problem, a start or the end of a server
+- Shared logs: IP addresses are also covered when they are written as 1[.]2[.]3[.]4, in links or behind the word version; passwords also in sentences, lists and commands of players
+- A repair waits while a backup is being made or another extension changes something on the server
+- Messages of Wings are recognised under any name of the panel, not only Pterodactyl
+- What you share opens at its first line. In Arabic, the close button of a dialog no longer lies on its title, and folded steps of a trace read from the right
+- The console and every other page react faster: the styles of the dialogs no longer make the browser look through the whole page
+- 63 more rules, 138 in all: Java, Node.js, Python, .NET, Fabric, proxies, Rust, ARK, Project Zomboid, Palworld, Satisfactory, Factorio, Terraria, FiveM
+- What the last run says comes before what an older log says
+- An address the machine does not have is no longer also called a port in use
+- Cleaning runs inside the panel's planner in small pieces, no longer in two PHP processes of its own, and only when something waits. What lies at mclo.gs is deleted there by the panel's queue
+
 ## 1.0.4
 
 About logs at mclo.gs, for panels where that is switched on:

@@ -6,6 +6,7 @@ import LineList, { type ListHandle } from './LineList';
 import { copy } from './Viewer';
 import { when } from './when';
 import { useWords } from './words';
+import { mark } from './mark';
 
 const KINDS: Kind[] = ['address', 'password', 'token', 'session', 'email', 'home', 'word'];
 const TAKEN = /\[(?:address|password|token|session|email|home|word) \d+\]/;
@@ -111,7 +112,7 @@ export function ShareDialog({ uuid, path, to, days, mclogs, open, most, onClose 
     if (done) {
         return (
             <Dialog open onClose={onClose} title={t('shared')} description={t(done.outside ? 'shared_outside' : 'shared_text', { when: when(done.until, locale) })}>
-                <div className='logsx-done logsx-rise'>
+                <div ref={mark} className='logsx-done logsx-rise'>
                     <Label htmlFor='logsx-link'>{t('link')}</Label>
                     <div className='logsx-done-link'>
                         <Input id='logsx-link' readOnly dir='ltr' value={done.link} onFocus={(event) => event.currentTarget.select()} />
@@ -127,7 +128,7 @@ export function ShareDialog({ uuid, path, to, days, mclogs, open, most, onClose 
     }
     return (
         <Dialog open onClose={onClose} title={t('share_title')} description={t('share_about')} preventExternalClose>
-            <div className='logsx-sharing'>
+            <div ref={mark} className='logsx-sharing'>
                 {error && (
                     <Alert type='danger' className='logsx-share-error'>
                         {error}
@@ -163,7 +164,7 @@ export function ShareDialog({ uuid, path, to, days, mclogs, open, most, onClose 
                                 {t('look_through')} {!preview.whole && t('only_end', { size: bytesToString(preview.size) })}
                             </p>
                         </div>
-                        <LineList ref={list} className='logsx-preview' lines={lines} marks={marks} rows={rows} label={t('preview')} marker={TAKEN} current={places[at]} />
+                        <LineList ref={list} fromTop className='logsx-preview' lines={lines} marks={marks} rows={rows} label={t('preview')} marker={TAKEN} current={places[at]} />
                         <form
                             className='logsx-words'
                             onSubmit={(event) => {
@@ -241,7 +242,7 @@ export function SharedDialog({ uuid, onClose }: { uuid: string; onClose: () => v
     };
     return (
         <Dialog open onClose={onClose} title={t('links')} description={t('links_about')}>
-            <div className='logsx-links'>
+            <div ref={mark} className='logsx-links'>
                 {isPending ? (
                     <div className='logsx-wait'>
                         <Spinner />

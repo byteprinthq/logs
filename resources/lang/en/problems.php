@@ -307,4 +307,256 @@ return [
         'title' => 'The bot asks for rights that are not switched on',
         'do' => 'Switch on the privileged intents in the developer page of the bot, or leave them out of the code.',
     ],
+    'java-need' => [
+        'title' => 'Java is too old: :program needs Java :need',
+        'do' => 'Choose the image with Java :need on the page Startup and start the server again.',
+    ],
+    'java-reader' => [
+        'title' => 'A program that reads Java files does not know Java :need yet',
+        'do' => 'A plugin or mod, or the Java the server runs with, is newer than the program that reads it. Update the plugin named in the lines around it, or choose an older Java image on the page Startup.',
+    ],
+    'java-heap' => [
+        'title' => 'The memory settings of Java do not make sense',
+        'do' => 'Look at -Xms and -Xmx in the start command on the page Startup. Both need a real size such as 2048M, and -Xms may not be larger than -Xmx.',
+    ],
+    'java-collector' => [
+        'title' => 'The start command chooses two ways of cleaning memory at once',
+        'do' => 'Java takes only one of the options that begin with -XX:+Use and end with GC. Leave one of them in the start command and remove the others.',
+    ],
+    'java-experimental' => [
+        'title' => 'Java wants permission for the option :flag',
+        'do' => 'Put -XX:+UnlockExperimentalVMOptions in front of it in the start command, or take :flag out.',
+    ],
+    'java-class' => [
+        'title' => 'Java cannot find the program :class',
+        'do' => 'Java took :class for the name of the program. Often a space is in the wrong place in the start command, or -jar is missing before the file. Correct it on the page Startup.',
+    ],
+    'java-args' => [
+        'title' => 'The file with the start options is missing: :file',
+        'do' => 'The start command reads its options from this file. With Forge and NeoForge the installer makes it: install the server again, or correct the path on the page Startup.',
+    ],
+    'java-agent' => [
+        'title' => 'A helper program of the start command is missing or damaged: :file',
+        'do' => 'It is named after -javaagent in the start command. Upload the file again, or take that option out.',
+    ],
+    'java-stack' => [
+        'title' => 'A part of the server called itself without end',
+        'do' => 'This is a fault in a plugin, a mod or a data pack. The lines below name it. Update it, or take out what you added last.',
+    ],
+    'zip-broken' => [
+        'title' => 'A packed file is damaged or was not uploaded completely',
+        'do' => 'A jar or zip ends too early. The lines around it name the file. Delete it and upload or download it again.',
+    ],
+    'certificate' => [
+        'title' => 'The other side of a secure connection could not be trusted',
+        'do' => 'The certificate of that address is self-made, has run out, or is newer than the list this image knows. Check the address, and choose a newer image on the page Startup. Do not switch the check off.',
+    ],
+    'open-files' => [
+        'title' => 'The server holds too many files open',
+        'do' => 'Restart it. If it comes back after some time, a plugin or script opens files and never closes them; otherwise the owner of the panel can raise the limit of the node.',
+    ],
+    'program-missing' => [
+        'title' => 'The program :file is not there',
+        'do' => 'The installation did not finish, or the name in the start command is wrong. Look in the files for the real name, or install the server again.',
+    ],
+    'command-missing' => [
+        'title' => 'This image has no program called :command',
+        'do' => 'It is misspelled in the start command, or the image on the page Startup is the wrong one for this server.',
+    ],
+    'script-lines' => [
+        'title' => 'The script :file cannot be started',
+        'do' => 'Most often it was saved on Windows and its lines end differently. Save it with Unix line ends (LF), or check the first line, which names the program that runs it.',
+    ],
+    'program-crash' => [
+        'title' => 'The program crashed (segmentation fault)',
+        'do' => 'The program itself broke, not a setting. If it began after a change, take that change back: the last mod, plugin or update. If the files may be damaged, install the server again.',
+    ],
+    'cpu-old' => [
+        'title' => 'The processor of this machine does not know a command the program uses',
+        'do' => 'The program was built for a newer processor. Ask the owner of the panel for a machine with a newer one, or whether a virtual machine hides part of it.',
+    ],
+    'read-only' => [
+        'title' => 'The server may not write to :file',
+        'do' => 'A server may only write inside its own folder, /home/container. Correct the path in the settings. If :file lies inside that folder, the owner of the panel has to look at the disk of the node.',
+    ],
+    'node-file' => [
+        'title' => 'The file :file is not there',
+        'do' => 'If this is the file the server starts with, correct its name on the page Startup or upload it. Otherwise a file of the program itself is missing: upload the program again completely.',
+    ],
+    'node-package' => [
+        'title' => 'The file package.json is not there',
+        'do' => 'npm needs it to know what the program is. Your files are probably missing or lie one folder too deep. package.json has to lie directly in the folder of the server.',
+    ],
+    'node-script' => [
+        'title' => 'package.json does not say what :script means',
+        'do' => 'Add a line for :script under "scripts" in package.json, for example "node index.js", or start the file itself on the page Startup.',
+    ],
+    'node-kind' => [
+        'title' => 'The program mixes the two kinds of Node.js modules',
+        'do' => 'For files that use import, put "type": "module" into package.json or name them .mjs. When a package is the cause, use import for it instead of require, or install an older version of it.',
+    ],
+    'node-syntax' => [
+        'title' => 'A script has a typing mistake: :why',
+        'do' => 'The lines above it name the file and the place. Often a bracket, a comma or a quotation mark is missing. If the code is not yours, the Node.js version may be too old for it.',
+    ],
+    'json-broken' => [
+        'title' => 'A settings file in JSON has a typing mistake',
+        'do' => 'The line says where. In JSON every name stands in double quotes, and there is no comma after the last entry. If the text came from the internet, the other side may have answered with something else.',
+    ],
+    'node-memory' => [
+        'title' => 'Node.js ran out of memory',
+        'do' => 'Give the server more memory. If its limit is already high, raise the one of Node.js with --max-old-space-size in the start command. If it fills up again and again, the program keeps things it no longer needs.',
+    ],
+    'node-version' => [
+        'title' => 'A package needs another version of Node.js: :need',
+        'do' => 'Choose an image with a fitting Node.js on the page Startup, or install an older version of the package.',
+    ],
+    'node-undefined' => [
+        'title' => 'A script used something that was not there: :name',
+        'do' => 'It expected a value and got none, often a setting that was not filled in or an answer that stayed away. The first line below that names a file of yours is the place.',
+    ],
+    'service-away' => [
+        'title' => 'Nobody answers at :at',
+        'do' => 'The program wanted to talk to another one there. Check the address and port in the settings, and that the other program runs. Inside a server localhost and 127.0.0.1 mean the server itself.',
+    ],
+    'python-file' => [
+        'title' => 'The start file :file is not there',
+        'do' => 'Correct the name of the file on the page Startup, or upload it. Capital and small letters count.',
+    ],
+    'python-syntax' => [
+        'title' => 'A Python file has a typing mistake: :why',
+        'do' => 'The lines above it name the file and the line. Watch the spaces at the beginning of the lines: Python does not take tabs and spaces mixed. Very old code is written for Python 2 and has to be replaced.',
+    ],
+    'python-setting' => [
+        'title' => 'The program misses the setting :name',
+        'do' => 'It expects a variable of that name. Fill it in on the page Startup, or in the file .env if the program reads one.',
+    ],
+    'file-absent' => [
+        'title' => 'The program looked for a file that is not there: :file',
+        'do' => 'Often it is the settings file, and an example of it lies beside it. Copy the example, give it the right name and fill it in.',
+    ],
+    'python-name' => [
+        'title' => 'The package :module has no :name',
+        'do' => 'Two versions do not fit together: the program was written for another version of :module. Write the version it needs into requirements.txt. If a file of yours has the same name as the package, rename it.',
+    ],
+    'python-memory' => [
+        'title' => 'Python ran out of memory',
+        'do' => 'Give the server more memory, or let the program work on less at once.',
+    ],
+    'python-list' => [
+        'title' => 'The list of packages :file is not there',
+        'do' => 'pip reads from it what to install. Upload it, write its real name on the page Startup, or make an empty one when the program needs no packages.',
+    ],
+    'python-package' => [
+        'title' => 'pip found no fitting package :package',
+        'do' => 'The name or version is wrong in requirements.txt, or there is none for this version of Python. Check it on pypi.org, or choose another Python image on the page Startup.',
+    ],
+    'python-loop' => [
+        'title' => 'A Python function called itself without end',
+        'do' => 'The lines above it repeat the place. The program needs a correction there; if it is not yours, update it.',
+    ],
+    'node-none' => [
+        'title' => 'npm does not know the package :package',
+        'do' => 'The name is probably misspelled, or the package was withdrawn or is private. Correct it in package.json or in the list of packages on the page Startup.',
+    ],
+    'mod-java' => [
+        'title' => 'The mod :mod needs Java :need, version :have is running',
+        'do' => 'Choose the image with Java :need on the page Startup and start the server again.',
+    ],
+    'mod-game' => [
+        'title' => 'The mod :mod is made for another version of Minecraft',
+        'do' => 'The server runs :have, the mod wants :need. Take the file of the mod made for :have, or remove it from the folder mods.',
+    ],
+    'client-details' => [
+        'title' => 'A player came past the proxy or the proxy uses another secret',
+        'do' => 'This server only takes players who come through its proxy. Let them join the address of the proxy. If they do, the secret in the settings of the server and in forwarding.secret of the proxy are not the same.',
+    ],
+    'client-session' => [
+        'title' => 'The sign-in of :player was not valid',
+        'do' => 'The player should close the game and the launcher, open them again and sign in. A copy of the game without an account cannot join a server that checks accounts.',
+    ],
+    'proxy-server' => [
+        'title' => 'The proxy cannot reach the server :name',
+        'do' => 'Look whether :name is running, and whether its address and port in the settings of the proxy are right. Between two servers of a panel use the address from the page Network, not localhost.',
+    ],
+    'crash-entity' => [
+        'title' => 'One thing in the world makes the server crash (:what)',
+        'do' => 'The crash report names it with its place, under "Entity Type" or "Block". Update the mod it belongs to. Make a backup of the world before anything is removed from it.',
+    ],
+    'crash-report' => [
+        'title' => 'Minecraft crashed and wrote down why',
+        'do' => 'Open :file here in Logs. The first lines say what it was doing, and names of mods or plugins in it show where to look.',
+    ],
+    'fivem-hitch' => [
+        'title' => 'The server stood still for moments, the last time :ms ms',
+        'do' => 'Players notice this as jerking. Often one resource takes too long or waits for the database. Look with the command resmon in the game for the one that uses the most time.',
+    ],
+    'fivem-parse' => [
+        'title' => 'A script of the resource :resource has a typing mistake',
+        'do' => 'In :file: :why. Take back your last change there, or upload the resource again.',
+    ],
+    'fivem-needs' => [
+        'title' => 'The resource :resource needs :need, which is not there',
+        'do' => 'Put :need into the folder resources, and start it before :resource in server.cfg.',
+    ],
+    'factorio-newer' => [
+        'title' => 'The saved game is from a newer Factorio (:saved), the server has :have',
+        'do' => 'Factorio cannot open newer saves. Update the server to :saved or later, or use an older save.',
+    ],
+    'factorio-mod' => [
+        'title' => 'The Factorio mod :mod has a fault',
+        'do' => 'Update :mod and the mods it builds on. If that does not help, set it to false in mods/mod-list.json and start again; things of the mod disappear from the map, so make a backup first.',
+    ],
+    'factorio-map' => [
+        'title' => 'Factorio cannot run this saved game: :why',
+        'do' => 'Try an autosave from the folder saves. If mods were changed since the save, bring back the ones it was made with.',
+    ],
+    'zomboid-download' => [
+        'title' => 'Steam did not deliver the workshop item :item (code :code)',
+        'do' => 'Start the server once more. If it stays, the item may have been removed from the workshop or made private: look at its page, and take the number out of WorkshopItems if it is gone.',
+    ],
+    'zomboid-mod' => [
+        'title' => 'The Project Zomboid mod :mod is not there',
+        'do' => 'Two lists belong together in the settings: WorkshopItems holds the number of its workshop page, Mods holds the name :mod. Check that both are filled in.',
+    ],
+    'zomboid-password' => [
+        'title' => 'Project Zomboid waits for a password for its administrator',
+        'do' => 'It asks once, at the first start, and goes on only after the answer. Fill in the admin password on the page Startup, or type it into the console twice.',
+    ],
+    'zomboid-world' => [
+        'title' => 'The world does not fit the mods any more',
+        'do' => 'Project Zomboid notes in the world which items exist. A mod is missing or broken since then. Bring back the mods the world was made with, or a backup from before the change.',
+    ],
+    'unreal-crash' => [
+        'title' => 'The game server crashed (signal :signal)',
+        'do' => 'The lines above it say what it was doing. First take back what changed last: a mod, a setting or an update. Without changes, check the game files by installing again after a backup.',
+    ],
+    'unreal-memory' => [
+        'title' => 'The game server ran out of memory',
+        'do' => 'It asked for :bytes bytes more and got none. Give the server more memory. Servers of this kind grow with the size of the world and with time, so a restart every day helps too.',
+    ],
+    'unreal-fatal' => [
+        'title' => 'The game server gave up with an error of its own (:file, line :line)',
+        'do' => 'The next line says what it could not do. When it names a file of the game or of a mod, that file is damaged or does not fit the version: update the mods and the server.',
+    ],
+    'terraria-world' => [
+        'title' => 'Terraria cannot open the world',
+        'do' => 'The world file is damaged, or it was made with a newer Terraria or with other mods. Check the name of the world in the settings, and bring back a backup if the file itself is broken.',
+    ],
+    'dotnet' => [
+        'title' => 'This image has no fitting .NET',
+        'do' => 'The lines below name the version the program needs, after "Framework:". Choose an image with that version on the page Startup.',
+    ],
+    'dotnet-icu' => [
+        'title' => '.NET misses its tables for languages',
+        'do' => 'Set the variable DOTNET_SYSTEM_GLOBALIZATION_INVARIANT to 1 for the server, or choose an image that brings ICU along. An administrator can add the variable to the egg.',
+    ],
+    'steam-slow' => [
+        'title' => 'Steam did not answer in time',
+        'do' => 'Start the server again in some minutes. If other servers of the panel have it too, Steam or the network of the node has trouble.',
+    ],
+    'steam-limit' => [
+        'title' => 'Steam refuses sign-ins for a while, there were too many',
+        'do' => 'Stop the server and wait about an hour; every new try makes it longer. If the game can be downloaded without an account, leave the Steam user empty on the page Startup.',
+    ],
 ];

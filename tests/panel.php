@@ -92,7 +92,7 @@ $person = fn (string $name): User => User::query()->forceCreate(['uuid' => (stri
 $server = app(CreatesServers::class)->create(['name' => $run, 'description' => '', 'owner_id' => $admin->id, 'egg_id' => Egg::query()->where('name', 'Test game')->value('id'), 'image' => '~byteprint-game:1', 'startup' => 'python /game.py', 'environment' => [],
     'memory' => 128, 'swap' => 0, 'disk' => 500, 'io' => 500, 'cpu' => 50, 'database_limit' => 0, 'allocation_limit' => 1, 'backup_limit' => 0, 'allocation_id' => Allocation::query()->whereNull('server_id')->value('id')]);
 $settings = Extensions::settings('logs');
-$keys = ['places', 'megabytes', 'hint', 'own_rules', 'share_on', 'share_days', 'mclogs'];
+$keys = ['places', 'megabytes', 'hint', 'own_rules', 'share_on', 'share_days', 'mclogs', 'repairs'];
 $before = collect($keys)->mapWithKeys(fn ($key) => [$key => $settings->get($key)]);
 
 try {
@@ -368,6 +368,8 @@ try {
         $is("ends at once, $how", [404, false], [$send('GET', "/extensions/logs/$key"), Share::query()->whereKey($id)->exists()]);
         $sub->fresh()?->update(['permissions' => $rights]);
     }
+
+    require __DIR__.'/repairs.php';
 
     // Names nearly right, and a line larger than a part.
     foreach (['LOGS/Latest.log', 'logs\\latest.log'] as $path) {

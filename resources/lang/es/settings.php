@@ -11,7 +11,6 @@ return [
     'megabytes' => 'Archivo más grande, en MB',
     'megabytes_help' => 'Los mayores no se abren. Los archivos se leen por partes, pero el nodo los envía desde el principio, así que los muy grandes tardan. Los comprimidos también se abren hasta este tamaño.',
     'hint' => 'Motivo en la consola',
-    'hint_help' => 'Cuando un servidor está apagado por un problema conocido, la página de su consola lo dice.',
     'own_rules' => 'Reglas propias',
     'own_rules_help' => 'JSON, una lista de reglas como las de data/rules.json, con tus propios title y do. El README muestra un ejemplo. Cada regla se prueba con sus líneas de test antes de guardarse.',
     'share_on' => 'Enlaces para personas sin cuenta',
@@ -20,4 +19,7 @@ return [
     'share_days_help' => 'Quien comparte elige un tiempo hasta este límite.',
     'mclogs' => 'Ofrecer también mclo.gs',
     'mclogs_help' => 'Un servicio ajeno para registros de Minecraft. Cuando alguien lo elige, el texto limpio sale de este panel y queda en sus máquinas hasta que nadie lo mire durante 90 días.',
+    'repairs' => 'Reparar con un botón',
+    'repairs_help' => 'Cuando una reparación es segura, quienes podrían hacerla a mano ven un botón. Muestra antes lo que cambia y se puede deshacer durante 30 días. Apagado: solo se muestra el consejo.',
+    'hint_help' => 'En cuanto un problema conocido aparece en la consola, su motivo se muestra encima. La página escucha la consola ya abierta y solo pregunta cuando una regla encaja, o una vez si el servidor está apagado.',
 ];

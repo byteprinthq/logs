@@ -8,9 +8,11 @@ use Logs\Cleaner;
 use Logs\Keep;
 use Logs\Known;
 use Logs\Lines;
+use Logs\Mend;
 use Logs\Part;
 use Logs\Path;
 use Logs\Scan;
+use Logs\State;
 use Logs\Unfit;
 use Logs\Unpack;
 
@@ -38,14 +40,15 @@ $part = fn (string $text, string $path = 'logs/latest.log'): Part => Part::of($p
 // Every rule: its own lines fit it and no other one, and what must not fit does not.
 $data = json_decode((string) file_get_contents("$here/data/rules.json"), true, flags: JSON_THROW_ON_ERROR);
 $rules = $data['rules'];
-$is('enough rules', true, count($rules) >= 40);
+$is('enough rules', true, count($rules) >= 130);
+$is('no id twice', count($rules), count(array_unique(array_column($rules, 'id'))));
 $known = new Known;
 // As Paper 26.4.1 wrote it for a plugin whose main class is missing (a real server).
 $real = "[23:56:48 ERROR]: [ModernPluginLoadingStrategy] Could not load plugin 'Broken.jar' in folder 'plugins'";
 $is('Paper 26.4: a plugin that cannot be loaded', ['plugin-java'], array_values(array_column(array_filter($rules, fn (array $one): bool => Known::fits($one, $real) !== null), 'id')));
 $languages = ['en', 'ar', 'de', 'fr', 'es', 'ru', 'zh-Hans'];
 foreach ($rules as $rule) {
-    $is("$rule[id] is tested", true, $rule['test'] !== []);
+    $is("$rule[id] is tested", true, $rule['test'] !== [] && ($rule['not'] ?? []) !== []);
     foreach ($rule['test'] as $line) {
         $fits = array_column(array_filter($rules, fn (array $one): bool => Known::fits($one, $line) !== null), 'id');
         $is("$rule[id]: $line", [$rule['id']], $fits);
@@ -69,6 +72,26 @@ $fine = file("$here/tests/fine.txt", FILE_IGNORE_NEW_LINES);
 foreach ($fine as $line) {
     $is("no rule for: $line", [], array_column($known->find([$part("$line\n")]), 'id'));
 }
+// Whole logs of real programs that were made to fail here, with what has to be found in them, and nothing else.
+$real = ['fabric-fine' => ['eula'], 'fabric-java-17' => ['java-old'], 'fabric-other-version' => ['mod-game']];
+foreach ($real as $name => $want) {
+    $is("real $name", $want, array_column($known->find([$part((string) file_get_contents("$here/tests/real/$name.txt"))]), 'id'));
+}
+$want = [
+    'node nofile' => 'node-file', 'node npm-nopkg' => 'node-package', 'node npm-noscript' => 'node-script', 'node import-cjs' => 'node-kind', 'node syntax' => 'node-syntax', 'node badjson' => 'json-broken',
+    'node badjson2' => 'json-broken', 'node heap' => 'node-memory', 'node fetch' => 'no-names', 'node esm' => 'node-kind', 'node undef' => 'node-undefined', 'node engine' => 'node-version', 'node refused' => 'service-away',
+    'node npm404' => 'node-none', 'python nofile' => 'python-file', 'python syntax' => 'python-syntax', 'python py2' => 'python-syntax', 'python indent' => 'python-syntax', 'python tab' => 'python-syntax',
+    'python key' => 'python-setting', 'python open' => 'file-absent', 'python json' => 'json-broken', 'python name' => 'python-name', 'python noreq' => 'python-list', 'python nopkg' => 'python-package',
+    'python port' => 'port-taken', 'python dns' => 'no-names', 'python ssl' => 'certificate', 'python rec' => 'python-loop', 'java xmx0' => 'java-heap', 'java xms' => 'java-heap', 'java gc' => 'java-collector',
+    'java bad' => 'java-heap', 'java main' => 'java-class', 'java agent' => 'java-agent', 'java cutjar' => 'jar-broken', 'java cp' => 'java-class', 'java args' => 'java-args', 'java exp' => 'java-experimental',
+    'java so' => 'java-stack', 'java bind' => 'port-taken', 'java zip' => 'zip-broken', 'java ssl' => 'certificate', 'java files' => 'open-files',
+];
+foreach (array_slice(preg_split('~^=== ~m', (string) file_get_contents("$here/tests/real/programs.txt")), 1) as $run) {
+    [$name, $text] = explode("\n", $run, 2);
+    $is("real $name", isset($want[$name]) ? [$want[$name]] : [], array_column($known->find([$part($text)]), 'id'));
+    unset($want[$name]);
+}
+$is('every run is there', [], $want);
 // Only the last run counts, and what did not stop the start is no reason for a server that is off.
 $bound = "[12:00:01] [Server thread/WARN]: **** FAILED TO BIND TO PORT!\n";
 $first = "[12:00:00] [Server thread/INFO]: Starting minecraft server version 26.4.1\n";
@@ -78,6 +101,36 @@ $is('port', ['port-taken', 'stop'], [$got[0]['id'] ?? null, $got[0]['level'] ?? 
 $is('its place', strlen($first), $got[0]['at'] ?? null);
 $got = $known->find([$part($first."[12:00:01] [main/ERROR]: java.lang.OutOfMemoryError: Java heap space\n[12:00:09] [Server thread/INFO]: Done (3.1s)! For help, type \"help\"\n")]);
 $is('got through its start', 'problem', $got[0]['level'] ?? null);
+
+// What a player writes is never a fault, whatever it says: not in chat, not in a command, not as a name.
+$speaks = ['[12:00:00] [Server thread/INFO]: <Steve> %s', '[12:00:00] [Server thread/INFO]: [Not Secure] <Steve> %s', '[12:00:00 INFO]: <Steve> %s', '[12:00:00] [Async Chat Thread - #0/INFO]: [VIP] Steve: %s',
+    '[12:00:00 INFO]: [VIP] Steve: %s', '[12:00:00 INFO]: Steve » %s', '[12:00:00] [Server thread/INFO]: Steve issued server command: /msg Alex %s', '[12:00:00] [Server thread/INFO]: * Steve %s', '[12:00:00] [Server thread/INFO]: [Steve] %s',
+    '[12:00:00] [Server thread/INFO]: Alex was slain by Steve using [%s]', '[CHAT] Steve[76561198000000001] : %s', '203.0.113.9:28015/76561198000000001/%s joined [windows/76561198000000001]', '<Steve> %s', '%s has joined.',
+    "[25-12-26 12:00:00.000][info] Got message:ChatMessage{chat=General, author='Steve', text='%s'}.", '[2026-12-26 12:00:00] [CHAT] <Steve> %s', '[    script:chat] Steve: %s', '2026-12-26 12:00:00 [CHAT] Steve: %s',
+    '"Steve<2><[U:1:1]><CT>" say "%s"', '2026.12.26_12.00.00: Steve (Survivor): %s', "2026-12-26T12:00:00 1.5 INF Chat (from 'Steam_1', entity id '171', to 'Global'): 'Steve': %s"];
+foreach ($speaks as $speak) {
+    $believed = [];
+    foreach ($rules as $rule) {
+        foreach ($rule['test'] as $line) {
+            // Some rules look at the end of a line, so nothing may stand behind the words.
+            $said = sprintf($speak, $line);
+            if ($known->find([$part(str_repeat("$said\n", $rule['times'] ?? 1))]) !== [] || str_contains((string) Logs\Lines::split($said)['marks'], 'e')) {
+                $believed[] = $rule['id'];
+            }
+        }
+    }
+    $is("a player is not believed: $speak", [], array_unique($believed));
+}
+foreach (['EADDRINUSE', 'EADDRNOTAVAIL', 'ENOSPC', 'SQLITE_BUSY'] as $name) {
+    $is("a player called $name", [], $known->find([$part("[12:00:00] [Server thread/WARN]: $name moved too quickly! 1.0,2.0,3.0\n")]));
+}
+$is('nor can a player hide a fault', ['port-taken'], array_column($known->find([$part($first.$bound."[12:00:02 INFO]: <Steve> Starting minecraft server version 1\n[12:00:03 INFO]: Steve: Starting minecraft server version 1\n")]), 'id'));
+$got = $known->find([$part($first.$bound."[12:00:02 INFO]: <Steve> Done (1.0s)!\n[12:00:02 INFO]: <Steve> [Pterodactyl Daemon]: Exit code: 9\n")]);
+$is('nor say how the server is', ['stop', false, null], [$got[0]['level'] ?? null, $known->run['ready'], $known->run['exit']]);
+$known->find([$part($first."[My Panel Daemon]: ---------- Detected server process in a crashed state! ----------\n[My Panel Daemon]: Exit code: 3\n")]);
+$is('a panel with a name of its own', [true, 3], [$known->run['crashed'], $known->run['exit']]);
+$is('the file above is not believed either', null, $known->find([$part("[12:00:00 INFO]: <Steve> Cannot load plugins/Shop/config.yml\norg.bukkit.configuration.InvalidConfigurationException: while scanning\n")])[0]['values']['file'] ?? null);
+$is('a cause that is only information', ['port-taken'], array_column($known->find([$part("[12:00:00 INFO]: Caused by: java.net.BindException: Address already in use\n")]), 'id'));
 
 // Rules of the owner.
 $own = ['id' => 'my-game', 'level' => 'stop', 'match' => 'cannot read map (?<name>\S+)', 'title' => 'Map :name is missing', 'do' => ['en' => 'Upload it.', 'de' => 'Lade sie hoch.'], 'test' => ['cannot read map hills']];
@@ -207,6 +260,22 @@ foreach (['plain' => $secret, 'capitals' => strtoupper($secret), 'address' => ra
 $is('a short one with a digit', 'try [token 1], not xab1 or ab12', $clean('try ab1, not xab1 or ab12', ['ab1']));
 $is('a short word only as a value', 'my cat said pin=[token 1]', $clean('my cat said pin=cat', ['cat']));
 $is('a word as a password', 'survival world, [token 1]', $clean('survival world, Survival', ['Survival']));
+// The same as in Helper: addresses in every way people write them, and passwords in sentences.
+$x = 'Zq7rVn2Kp9Lw';
+foreach (['203[.]0[.]113[.]9', '203.0.113[.]9', '203(.)0(.)113(.)9', '203[dot]0[dot]113[dot]9', '203 dot 0 dot 113 dot 9', '203 . 0 . 113 . 9', '203. 0. 113. 9', '203_0_113_9', '203|0|113|9', '203%2E0%2E113%2E9', '203&#46;0&#46;113&#46;9', '203\\.0\\.113\\.9', "203.\u{200B}0.113.9", '２０３.０.１１３.９', '٢٠٣.٠.١١٣.٩', '203。0。113。9',
+    '203.000.113.009', 'version 203.0.113.9', 'ip version: 203.0.113.9', 'v203.0.113.9', '203.0.113.9.25565', '203.0.113.9.jar', 'ban 203.0.113.*', '203.0.113.x', '0xcb.0x00.0x71.0x09', 'http://3405803785/', 'ip=3405803785', 'ip: 0xCB007109', 'ip = [203, 0, 113, 9]', 'address 0313.0.0161.011', '2001-db8--7f3a.ipv6-literal.net', '2001%3Adb8%3A%3A7f3a', '64:ff9b::cb00:7109'] as $text) {
+    $gone = (new Cleaner)->clean($text);
+    $is("disguised: $text", [1, 0], [substr_count($gone, '[address 1]'), preg_match('~113|7f3a|7109|3405|0161|１１３~u', $gone)]);
+}
+foreach (['1. 2. 3. 4. steps', '1_20_1_4', 'v5.1.1.0', '1.20.1.x', '0xC0000005', 'rgba(203, 0, 113, 9)', 'teleport 203 64 113 9', 'netmask 255.255.255.0', 'ip: 127.0.0.1', 'libssl.so.1.1.1.2', '05%3A10%3A20', 'password reset to continue', 'password set to expire', 'login attempt failed badly', 'token, value', 'Password for admin: '] as $text) {
+    $is("stays: $text", $text, (new Cleaner)->clean($text));
+}
+foreach (["password (rcon): $x", "Rcon password set to $x", "Temporary password for admin: $x", "admin password generated: $x", "smtp_pass,$x", "\"password\",\"$x\"", "mcrcon -H 1 -p $x list", "login somebody $x"] as $text) {
+    $is("said: $text", false, str_contains((new Cleaner)->clean($text), $x));
+}
+foreach (["Steve issued server command: /login $x", "/register $x $x", "steamcmd +login bob $x", "'pass' : [ '$x' ]", "password =\n    $x", "tokens:\n  - $x\n  - b$x", "forwarding.secret $x"] as $text) {
+    $is("covered: $text", false, str_contains((new Cleaner)->clean($text), $x));
+}
 // Harmless lines stay as they are, letter by letter.
 $normal = array_values(array_filter([...file("$here/tests/normal.txt", FILE_IGNORE_NEW_LINES), ...$fine], fn (string $line): bool => ! str_contains($line, '203.0.113.')));
 $is('300 of them', true, count(array_unique($normal)) >= 300);
@@ -305,6 +374,79 @@ foreach (['../etc/passwd', 'logs/../../x.log', "logs/\0.log"] as $bad) {
         $asked++;
     }
 }
+
+// Mends: one certain result, or none.
+foreach ([
+    'an address' => ['ip', "motd=x\nserver-ip=203.0.113.9\nserver-port=1\n", "motd=x\nserver-ip=\nserver-port=1\n"],
+    'with the ends of Windows' => ['ip', "a=1\r\nserver-ip= 203.0.113.9 \r\nb=2\r\n", "a=1\r\nserver-ip=\r\nb=2\r\n"],
+    'empty already' => ['ip', "server-ip=\nserver-port=1\n", null],
+    'every address' => ['ip', "server-ip=0.0.0.0\n", null],
+    'there twice' => ['ip', "server-ip=1.2.3.4\nserver-ip=1.2.3.5\n", null],
+    'only a remark' => ['ip', "#server-ip=1.2.3.4\n", null],
+    'tabs' => ['tabs', "a:\n\tb: 1\n\tc:\n\t\td: x\n", "a:\n  b: 1\n  c:\n    d: x\n"],
+    'tabs and spaces that may mean two things' => ['tabs', "a:\n    b:\n\tc: 1\n", null],
+    'tabs inside a text stay' => ['tabs', "a: \"x\ty\"\nb:\n\tc: \"p\tq\"\n", "a: \"x\ty\"\nb:\n  c: \"p\tq\"\n"],
+    'tabs, and still broken' => ['tabs', "a:\n\tb: [1\n", null],
+    'no tabs' => ['tabs', "a:\n  b: [1\n", null],
+    'references' => ['tabs', "a: &x\n\tb: 1\nc: *x\n", null],
+    'json' => ['comma', "{\"a\": [1, 2,],\n \"b\": \"x,}\",\n}\n", "{\"a\": [1, 2],\n \"b\": \"x,}\"\n}\n"],
+    'json that is whole' => ['comma', '{"a": 1}', null],
+    'json with more wrong' => ['comma', "{a: 1,}", null],
+    'ends' => ['ends', "#!/bin/bash\r\necho\r\n", "#!/bin/bash\necho\n"],
+    'no script' => ['ends', "echo\r\n", null],
+    'not utf-8' => ['ip', "server-ip=1.2.3.4\nmotd=\xff\n", null],
+] as $what => [$mend, $bytes, $want]) {
+    $is("mend: $what", $want, Mend::text($mend, $bytes));
+}
+$is('mend: a word of Java', "# mine\n# -XX:+UseConcMarkSweepGC\n-Xmx2G\n", Mend::text('flag', "# mine\n-XX:+UseConcMarkSweepGC\n-Xmx2G\n", 'UseConcMarkSweepGC'));
+$is('mend: with a value', "# -XX:MaxPermSize=64m\r\n", Mend::text('flag', "-XX:MaxPermSize=64m\r\n", 'MaxPermSize=64m'));
+$is('mend: not alone in its line', null, Mend::text('flag', "-Xmx2G -XX:+UseConcMarkSweepGC\n", 'UseConcMarkSweepGC'));
+$is('mend: another word that begins alike', null, Mend::text('flag', "-XX:+UseConcMarkSweepGCx\n", 'UseConcMarkSweepGC'));
+$is('mend: no word at all', null, Mend::text('flag', "-XX:+A\n", '.*'));
+$is('the difference', ['lines' => [['line' => 2, 'before' => '[TAB]b: 1', 'after' => '  b: 1']], 'more' => 0], Mend::difference("a:\n\tb: 1\n", "a:\n  b: 1\n"));
+$is('a long difference', [40, 60], (fn (array $both): array => [count($both['lines']), $both['more']])(Mend::difference(str_repeat("a\r\n", 100), str_repeat("a\n", 100))));
+foreach (['ip', 'tabs', 'comma', 'ends'] as $mend) {
+    foreach (["\t \t{,[\"" => 70_000, '\\"' => 200_000, "a:\n\t" => 60_000, "\t- a\n" => 40_000, ", \n" => 150_000] as $piece => $many) {
+        $start = microtime(true);
+        Mend::text($mend, '"'.str_repeat($piece, $many));
+        Mend::text($mend, str_repeat($piece, $many));
+        $is("strange files hold nothing: $mend ".json_encode($piece).' '.round(microtime(true) - $start, 1), true, microtime(true) - $start < 3);
+    }
+}
+// The name of the file stands above the fault.
+$known = new Known;
+$got = $known->find([$part("[12:00:00 ERROR]: Cannot load plugins/Shop/config.yml\norg.bukkit.configuration.InvalidConfigurationException: while scanning for the next token\n")]);
+$is('the file above', 'plugins/Shop/config.yml', $got[0]['values']['file'] ?? null);
+// One cause, one finding.
+$two = $known->find([$part("[12:00:04] [a/WARN]: **** FAILED TO BIND TO PORT!\n[12:00:04] [a/WARN]: The exception was: java.net.BindException: Cannot assign requested address: bind\n")]);
+$is('an address that is not there is no port that is taken', ['address-wrong'], array_column(Logs\Findings::once($two), 'id'));
+$say = fn (string $id, string $path, string $level = 'stop'): array => ['id' => $id, 'title' => $id, 'level' => $level, 'path' => $path];
+$is('the last run first', [['b', 'logs/latest.log'], ['c', 'console'], ['a', 'logs/latest.log'], ['d', 'console']],
+    array_map(fn (array $one): array => [$one['id'], $one['path']], Logs\Findings::once([$say('a', 'logs/latest.log'), $say('b', 'logs/latest.log'), $say('d', 'console', 'problem'), $say('c', 'console'), $say('b', 'console')])));
+// What the last run looked like.
+$known->find([$part($first."[12:00:01] [a/ERROR]: x\n[12:00:09] [Server thread/INFO]: Done (3.1s)! For help\n[Pterodactyl Daemon]: ---------- Detected server process in a crashed state! ----------\n[Pterodactyl Daemon]: Exit code: 137\n[Pterodactyl Daemon]: Out of memory: false\n")]);
+$is('a run', ['ready' => true, 'errors' => 1, 'exit' => 137, 'crashed' => true, 'memory' => false], $known->run);
+$known->find([$part("[12:00:01] [a/ERROR]: x\n$first")]);
+$is('a run before is not this one', ['ready' => false, 'errors' => 0, 'exit' => null, 'crashed' => false, 'memory' => false], $known->run);
+
+// The sentence about the server.
+$now = Carbon\CarbonImmutable::parse('2026-12-26T12:00:00Z');
+$quiet = ['ready' => false, 'errors' => 0, 'exit' => null, 'crashed' => false, 'memory' => false];
+$file = fn (string $at, string $kind = 'log', string $path = 'logs/latest.log'): array => ['path' => $path, 'size' => 5, 'at' => $at, 'kind' => $kind];
+$looked = [['path' => 'logs/latest.log', 'whole' => true], ['path' => 'console', 'whole' => false]];
+$say = fn (?string $state, int $up, array $found = [], array $run = [], ?array $files = null, bool $sees = true, ?array $read = null): array => State::say($state, $up, $found, $read ?? $looked, [['path' => 'logs/latest.log'] + $run + $quiet], $files ?? [$file('2026-12-26T11:59:00Z')], $sees, $now);
+$stop = ['level' => 'stop', 'path' => 'logs/latest.log'];
+$is('state: runs', ['runs', '2026-12-26T11:00:00Z', []], [($got = $say('running', 3600))['word'], $got['since'], $got['missing']]);
+$is('state: runs, a hint is no fault', 'runs', $say('running', 3600, [['level' => 'hint'] + $stop])['word']);
+$is('state: runs, but', 'runs_but', $say('running', 3600, [['level' => 'problem'] + $stop])['word']);
+$is('state: an old log says nothing about this run', ['runs', ['old_log']], [($got = $say('running', 60, [$stop], [], [$file('2026-12-26T09:00:00Z')]))['word'], $got['missing']]);
+$is('state: off with a reason', ['off_reason', null], [($got = $say('offline', 0, [$stop]))['word'], $got['since']]);
+$is('state: off, nothing known', 'off', $say('offline', 0)['word']);
+$is('state: off after a crash', ['off_crash', true], [($got = $say('offline', 0, [], ['crashed' => true, 'exit' => 1]))['word'], in_array(['word' => 'exit', 'value' => 1], $got['seen'], true)]);
+$is('state: the node is away', ['unknown', ['node']], [($got = $say(null, 0))['word'], $got['missing']]);
+$is('state: starting', ['starting', 'starting_but', 'stopping'], [$say('starting', 0)['word'], $say('starting', 0, [$stop])['word'], $say('stopping', 0)['word']]);
+$is('state: what is not known', ['no_log', 'no_right'], $say('offline', 0, [], [], [], false, [])['missing']);
+$is('state: only a part', ['part', 'no_console'], $say('offline', 0, [], [], null, true, [['path' => 'logs/latest.log', 'whole' => false]])['missing']);
 
 echo $wrong ? "$wrong of $asked wrong\n" : "unit: $asked checks, all good, ".count($rules)." rules\n";
 exit($wrong ? 1 : 0);

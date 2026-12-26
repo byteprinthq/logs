@@ -33,6 +33,7 @@ final class LogsProvider extends ExtensionProvider
             $this->registerApiRoutes();
             $this->registerWebRoutes($this->extensionPath('routes', 'guest.php'));
         }
+        Along::with($this->id(), Owner::along(...));
         // A person who loses the right loses the links at once, and not only when the next cleaning comes.
         $ends = function (Subuser $subuser): void {
             [$user, $server] = [$subuser->user_id, $subuser->server_id];
@@ -59,6 +60,6 @@ final class LogsProvider extends ExtensionProvider
             }
         });
         $this->registerCommands([CleanCommand::class]);
-        $this->registerSchedule(fn (Schedule $schedule) => $schedule->command('logs:clean')->everyTenMinutes()->when(CleanCommand::waits(...))->withoutOverlapping(10)->runInBackground());
+        $this->registerSchedule(fn (Schedule $schedule) => $schedule->call(CleanCommand::plan(...))->cron('3-59/10 * * * *')->when(CleanCommand::waits(...))->name('logs:clean')->withoutOverlapping(10));
     }
 }

@@ -9,10 +9,14 @@ Made by [Zrzur](https://zrzur.com), part of [Byteprint](https://github.com/bytep
 ## What you get
 
 - A page on every server with all its logs and crash reports, found by itself, newest first, by day. `.gz` files open like the others.
-- **What went wrong.** 75 rules know the usual problems: port in use, out of memory, wrong Java, a plugin that is there twice or misses another one, EULA,
-  broken world, no rights on a file, disk full, uMod compile errors and more. Each answer says what it is, what to do, and shows the line that proves it.
+- **What went wrong.** 138 rules know the usual problems of Minecraft with its loaders, proxies, Rust, ARK, Project Zomboid, Palworld, Satisfactory, Factorio,
+  Terraria, FiveM, Node.js, Python, Java and .NET: port in use, out of memory, wrong Java, a plugin that is there twice or misses another one, EULA, broken world,
+  no rights on a file, disk full and more. Each answer says what it is, what to do, and shows the line that proves it.
   When no rule fits, the page says so and shows the last errors instead of guessing.
-- When a server is off because of such a problem, its console page says it as well.
+- **How the server is**, in one honest sentence with its reasons: what was seen, since when, and what nobody knows. No invented score.
+- **Repair by a press**, where the repair is certain and can be taken back. You see exactly what changes first, and a copy is kept for 30 days.
+- The reason stands above the console as soon as the problem is written there.
+- **Check any other log**: paste it, or pick a file from your computer or the server. It is looked at once and kept nowhere.
 - Reading made for logs: colours by level, only problems, search with hits, repeated lines folded into one with a number, stack traces folded, new lines
   as they come, one press copies the log or what you picked (press a line, then another one with Shift).
 - Large files are read in parts from the end. Tried with 300 MB: its end was on the page after about six seconds, on a busy test computer.
@@ -27,9 +31,49 @@ The page looks at the newest log and says what is wrong, what to do, and which l
 
 ![What went wrong: the port is already in use, with the line that shows it](art/wrong.webp)
 
-A server that is off because of such a problem says it on its console page too.
+### Know how the server is
 
-![The console page of a stopped server with the reason and a link to the log](art/console.webp)
+One sentence, and behind it what it rests on: which log, how many errors, a crash report, how the program ended. What could not be seen is said, too.
+
+![The state of the server with what was seen](art/state.webp)
+
+### Repair it
+
+The button is there only where the repair is certain and you may do the same by hand in the panel. First you see exactly what will change.
+
+![A repair: tabs in a settings file become spaces, line by line](art/repair.webp)
+
+| What is wrong | What the button does |
+|---|---|
+| The server wants an address the machine does not have | empties `server-ip` in `server.properties` |
+| A plugin is there twice | gives the file you pick another name, `.off`; nothing is deleted |
+| Java is too old or too new | takes another image, only one the egg offers |
+| A settings file of a plugin cannot be read because of tabs | makes them spaces, only if the file can be read afterwards and means the same |
+| JSON with a comma after the last entry | takes the comma out, only if the file can be read afterwards |
+| An option in `user_jvm_args.txt` that Java does not know | puts a `#` before it |
+| A script with the line ends of Windows | gives it those of Linux |
+| A script that may not be started | allows it |
+
+For everything else there is advice only: a taken port, a full disk, a missing package, a mod for another version of the game. The licence of Minecraft (EULA) is
+linked and explained, never accepted for you.
+
+If anything changed since you saw the repair, nothing is written and the page says so. The last repairs stand below, with "Take back". If somebody changed the file
+after the repair, taking back does not write over that either. While a backup is being made, or another of our extensions changes something on the server, the button
+waits and says so.
+
+![The list of repairs with "Take back"](art/repaired.webp)
+
+### See the reason above the console
+
+As soon as a known problem is written into the console, its reason stands above it.
+
+![The console page with the reason and a link to the log](art/console.webp)
+
+### Check any other log
+
+Paste a log, or pick a file from your computer (also `.gz`) or from the server, up to 4 MB pasted. Nothing of it is kept.
+
+![A pasted log and what is wrong in it](art/own.webp)
 
 ### Read every log
 
@@ -81,6 +125,12 @@ The list of links shows who made each one and when it ends.
 
 ![The list of shared logs with "Withdraw"](art/links.webp)
 
+### Nothing is forgotten at mclo.gs
+
+Where sending to mclo.gs is switched on, administrators see every shared log that is over here but not yet deleted there, from all servers, also from deleted ones, with the reason and a way to try again.
+
+![The admin page with logs that are still to be deleted at mclo.gs](art/open.webp)
+
 ### Set it up for the panel
 
 The owner can add places for logs, set the largest file, write own rules and switch links off.
@@ -109,7 +159,8 @@ Admin, Extensions, Logs.
 |---|---|---|
 | More places for logs | none | One line per egg: `My game: data/logs/*.log, server.txt`. `*` as the name means all eggs. A place has to end like a log |
 | Largest file | 1024 MB | Larger ones are not opened. Packed files are opened up to this size, too |
-| Reason on the console | on | The note on the console page of a server that is off |
+| Reason on the console | on | The note above the console when a rule fits |
+| Repairs by a press | on | Off: only the advice is shown. What was repaired can still be taken back |
 | Own rules | none | See below |
 | Links for people without an account | on | Off: nobody can share, and links that exist rest until you switch it on again |
 | Longest time of a link | 30 days | The person who shares picks up to this |
@@ -135,7 +186,7 @@ all your rules together about four, the whole check twelve. The page names the r
 
 ## With Plans
 
-Plans can set, for each egg: how many links may work at once (0: no sharing by link), the longest a link lasts, and whether sending to mclo.gs is offered. The stricter of the plan and the settings here counts. Links that exist keep working when a limit is lowered, and can still be taken back while the page is open. Where Logs is closed for a server, its links keep working until they end; to take one back earlier the page has to be opened again.
+Plans can set, for each egg: how many links may work at once (0: no sharing by link), the longest a link lasts, and whether sending to mclo.gs is offered. It can also switch repairs off. The stricter of the plan and the settings here counts. Links that exist keep working when a limit is lowered, and can still be taken back while the page is open. Where Logs is closed for a server, its links keep working until they end; to take one back earlier the page has to be opened again.
 
 ## Rights
 
@@ -143,10 +194,12 @@ Plans can set, for each egg: how many links may work at once (0: no sharing by l
 |---|---|
 | the panel's `file.read` and `file.read-content` | find, read, search and check logs |
 | the panel's `websocket.connect` | read the last lines of the console as well |
+| `file.update` as well | repairs that change, rename or allow a file, and taking them back |
+| `startup.docker-image` | the repair that takes another image, and taking it back |
 | `ext.logs.share` | share logs, see the server's links and withdraw them. Only together with `file.read` and `file.read-content`: without them the page and all of this stay closed |
 
-The owner of a server and administrators may do everything. Only files that fit a place for logs can be opened here, no other files. Files an egg hides stay hidden.
-Opening a log is written into the activity log like opening a file (once in 15 minutes per person and file), and so are sharing and withdrawing.
+The owner of a server and administrators may do everything. Only files that fit a place for logs can be opened here; "Check another log" also looks into any other text file the person may read in the file manager. Files an egg hides stay hidden.
+Opening a log is written into the activity log like opening a file (once in 15 minutes per person and file), and so are sharing, withdrawing, repairs and taking them back.
 
 ## When a link ends
 
@@ -164,10 +217,27 @@ sure that no other rule answers to it. Only the last run in a log counts: what w
 A link has 43 random characters. The panel keeps a hash of it to find the log, and the link itself encrypted, so that it can be copied again. Its page has
 no scripts, sets no cookies, loads nothing from elsewhere and asks search engines to stay away. The text is stored when you share: later lines do not get out.
 
+The page of the console listens to the connection it has anyway and compares each line with the rules in the browser: 100,000 lines take about 0.2 seconds. It asks
+the panel only when a rule fits, at most every 15 seconds, and once when the server is off as the page opens. Other pages load and ask nothing.
+
+A repair is sealed by the panel when it is shown: only this person can press exactly this, on this server, within an hour. The copy is encrypted in the database.
+
+## Tried
+
+On real programs: Paper 26.4.1 and 1.20.6 on Java 17, 21 and 25, Fabric for 1.21.1 with mods for other versions, Node.js, Python and shells made to fail. The repair of the
+image was pressed on a real Paper 26.4.1 that did not start on Java 21; on Java 25 it started, up to the question about the licence.
+
+**Not tried**: a Minecraft server after its licence was accepted, so faults of worlds, of plugins while loading and of a running game come from published texts, not from
+runs of our own. The same goes for Rust, ARK, Project Zomboid, Palworld, Satisfactory, Factorio, Terraria and FiveM: no such server was started for this.
+
 ## Limits
 
+- What players write is left out: chat of Minecraft, Rust, ARK, FiveM and games on Valve's engine, their commands, and lines about somebody joining. A chat plugin with a
+  form of its own may still get past that and name a problem that is not there. A repair is offered only when the files say the same, and never leads outside the server.
+- Repairs change text files up to 512 KB. A console line of more than 2000 signs is compared only in its first 2000.
 - Cleaning knows the usual shapes of secrets and the passwords the panel knows for this server. A secret in a shape nobody knows stays in. Names of players stay, too.
-  E-mail addresses, IP addresses and what stands after words such as password, token or key are taken out by their look, so now and then something harmless goes, too.
+  IP addresses are also found when somebody wrote them as `1[.]2[.]3[.]4`, in a link or with digits of other scripts, but four numbers with commas or one long number only
+  where the word address or IP stands before them. E-mail addresses, IP addresses and what stands after words such as password, token or key are taken out by their look, so now and then something harmless goes, too.
   **Look through the preview**, and take out more words there if you need to.
 - Wings can only send a file from its start. For the end of a 300 MB log the node sends all of it to the panel, which keeps only the part you see. So
   new lines of files above 32 MB are looked for every 15 seconds or more seldom, and one person reads one such file at a time.
@@ -195,15 +265,16 @@ panel, and the key still stays for a try by hand. Administrators see all open on
 
     byp remove logs
 
-No file of a server was changed. Links stop working at once. The table `logsx_shares` stays in the database, as with every extension of the panel;
-`DROP TABLE logsx_shares;` and `DELETE FROM migrations WHERE migration LIKE '%create_logsx_shares_table';` remove it. As long as logs lie at mclo.gs, the first try to remove the extension says how many
+Files of servers stay as they are; what was repaired stays repaired, but can no longer be taken back. Links stop working at once. The tables `logsx_shares` and
+`logsx_repairs` stay in the database, as with every extension of the panel; `DROP TABLE logsx_shares, logsx_repairs;` and
+`DELETE FROM migrations WHERE migration LIKE '%create_logsx_shares_table' OR migration LIKE '%create_logsx_repairs_table';` remove them. As long as logs lie at mclo.gs, the first try to remove the extension says how many
 and stops; the second within 15 minutes goes through. Their keys are in the table `logsx_sent`. It stays as well, and is used again when you install the extension again. Drop it, and those logs can no longer be deleted from here.
 
 ## Build it yourself
 
     byp dev
 
-Tests: `node tests/log.test.mjs`. `tests/unit.php` and `tests/panel.php` run inside a test panel, their first lines say how; the second one makes a server of its own on
+Tests: `node tests/log.test.mjs`, which also tries every rule in the browser's way. `tests/unit.php` and `tests/panel.php` run inside a test panel, their first lines say how; the second one makes a server of its own on
 a real node and deletes it again. `python tests/write.py <folder> 300` writes logs to try, one of them with 300 MB.
 
 ## Made by Zrzur

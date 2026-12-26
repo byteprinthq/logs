@@ -11,7 +11,6 @@ return [
     'megabytes' => 'Largest file, in MB',
     'megabytes_help' => 'Larger ones are not opened. Files are read in parts, but the node sends each one from its start, so very large files cost time. Packed files are opened up to this size, too.',
     'hint' => 'Reason on the console',
-    'hint_help' => 'When a server is off and a known problem kept it from running, its console page says so.',
     'own_rules' => 'Own rules',
     'own_rules_help' => 'JSON, a list of rules like those in data/rules.json, with your own title and do. The README shows an example. Each rule is tried on its own test lines before it is saved.',
     'share_on' => 'Links for people without an account',
@@ -20,4 +19,7 @@ return [
     'share_days_help' => 'The person who shares picks a time up to this one.',
     'mclogs' => 'Offer mclo.gs as well',
     'mclogs_help' => 'A service of others for Minecraft logs. When a person chooses it, the cleaned text leaves this panel and lies on their machines until nobody has looked at it for 90 days.',
+    'repairs' => 'Repairs by a press',
+    'repairs_help' => 'Where a repair is certain, people with the right to do it by hand see a button for it. It shows beforehand what changes and can be taken back for 30 days. Off: only the advice is shown.',
+    'hint_help' => 'As soon as a known problem stands in the console, its reason appears above it. The page listens to the console that is open anyway and only asks when a rule fits, or once when the server is off.',
 ];

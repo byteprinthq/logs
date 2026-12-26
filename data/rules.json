@@ -8,6 +8,20 @@
     "Done \\(\\d+[.,]\\d+s\\)!",
     "Server startup complete"
   ],
+  "said": [
+    "(?:^|[\\]:|-]\\s)<[^<>]{1,64}>\\s",
+    "\\[Async Chat Thread - #\\d+/",
+    "^[^<>\\\"']{0,80}\\[(?:\\w+[ -])?(?:CHAT|Chat|chat|SHOUT|WHISPER|JOIN|LEAVE)\\](?:\\s|:)",
+    "7656119\\d{10}",
+    " issued server command: /",
+    "\\bChatMessage\\{",
+    "\\\"[^\\\"]{0,64}<\\d+><[^>]{0,64}><[^>]{0,20}>\\\"",
+    "\\bChat \\(from '",
+    "^(?:\\[[\\d.:-]+\\]\\[[\\s\\d]{1,5}\\])?\\d{4}\\.\\d\\d\\.\\d\\d_\\d\\d\\.\\d\\d\\.\\d\\d: ",
+    "^\\[\\s*(?:script:)?[\\w-]*chat\\]",
+    " has (?:joined|left)\\.$",
+    "Got character ZDOID from "
+  ],
   "rules": [
     {
       "id": "port-taken",
@@ -17,18 +31,28 @@
         "Address already in use",
         "EADDRINUSE",
         "address already in use",
-        "Couldn't allocate dedicated server IP port"
+        "Couldn't allocate dedicated server IP port",
+        "Network port occupied, can't start server",
+        "Could not bind on ",
+        "Connection Startup Failed. Code: 5",
+        "HttpListener unable to bind to"
       ],
-      "match": "FAILED TO BIND TO PORT|[Aa]ddress already in use|EADDRINUSE|Couldn't allocate dedicated server IP port",
+      "match": "FAILED TO BIND TO PORT|[Aa]ddress already in use|(?:listen|bind) EADDRINUSE|EADDRINUSE: |'EADDRINUSE'|Couldn't allocate dedicated server IP port|Network port occupied, can't start server|Could not bind on \\S+ - is this address valid and not already in use|Connection Startup Failed\\. Code: 5\\b|HttpListener unable to bind to",
       "test": [
         "[12:00:03] [Server thread/WARN]: **** FAILED TO BIND TO PORT!",
         "java.net.BindException: Address already in use",
         "Error: listen EADDRINUSE: address already in use 0.0.0.0:3000",
-        "Couldn't allocate dedicated server IP port 27015."
+        "Couldn't allocate dedicated server IP port 27015.",
+        "[2025-09-28 05:23:37:045 ERROR] Network port occupied, can't start server.",
+        "Error: Could not bind on 0.0.0.0:30120 - is this address valid and not already in use?",
+        "Connection Startup Failed. Code: 5",
+        "LogHttpListener: Error: HttpListener unable to bind to 127.0.0.1:30010",
+        "OSError: [Errno 98] Address already in use"
       ],
       "not": [
         "[12:00:03] [Server thread/INFO]: Starting Minecraft server on *:25565"
-      ]
+      ],
+      "from": "https://github.com/itzg/docker-minecraft-bedrock-server/issues/558, https://github.com/citizenfx/fivem/issues/2565, https://github.com/ASEAN-Motor-Club/amc-server/pull/23, https://github.com/rammp-org/rammp-deployments/issues/249; run here: Python 3.13"
     },
     {
       "id": "address-wrong",
@@ -37,7 +61,7 @@
         "Cannot assign requested address",
         "EADDRNOTAVAIL"
       ],
-      "match": "Cannot assign requested address|EADDRNOTAVAIL",
+      "match": "Cannot assign requested address|(?:listen|bind) EADDRNOTAVAIL|EADDRNOTAVAIL: |'EADDRNOTAVAIL'",
       "test": [
         "java.net.BindException: Cannot assign requested address",
         "Error: listen EADDRNOTAVAIL: address not available 203.0.113.9:3000"
@@ -276,7 +300,7 @@
         "level.dat",
         "is in the wrong location; relocating"
       ],
-      "match": "(?:Exception reading|Failed to load|Couldn't load) .*level\\.dat|Chunk file at \\[-?\\d+, ?-?\\d+\\] is in the wrong location; relocating",
+      "match": "(?:Exception reading|Failed to load|Couldn't load) .*level\\.dat(?!_old)|Chunk file at \\[-?\\d+, ?-?\\d+\\] is in the wrong location; relocating",
       "test": [
         "[12:00:02] [ServerMain/ERROR]: Exception reading ./world/level.dat",
         "[12:10:02] [Server thread/ERROR]: Chunk file at [12, -4] is in the wrong location; relocating. (Expected [12, -4], got [13, -4])"
@@ -508,6 +532,7 @@
         "InvalidConfigurationException",
         "Cannot load configuration from stream"
       ],
+      "above": "Cannot load (?<file>plugins/[^:\\n]+\\.ya?ml)",
       "match": "InvalidConfigurationException: \\S|Cannot load configuration from stream",
       "test": [
         "org.bukkit.configuration.InvalidConfigurationException: while parsing a block mapping",
@@ -537,7 +562,7 @@
       "has": [
         "but only the wrong version"
       ],
-      "match": "[Mm]od '(?<mod>[^']+)' \\([^)]+\\) \\S+ requires (?<need>.+?), but only the wrong versions? (?:is|are) present: (?<have>[^!]+)!",
+      "match": "[Mm]od '(?<mod>[^']+)' \\([^)]+\\) \\S+ requires (?!.*\\((?:java|minecraft)\\), but only)(?<need>.+?), but only the wrong versions? (?:is|are) present: (?<have>[^!]+)!",
       "test": [
         "\t - Mod 'Iris' (iris) 1.7.0 requires version 0.5.8 or later of sodium, but only the wrong version is present: 0.5.3!"
       ],
@@ -712,7 +737,7 @@
         "ENOSPC",
         "exceeding the assigned disk space limit"
       ],
-      "match": "No space left on device|Disk quota exceeded|ENOSPC|exceeding the assigned disk space limit",
+      "match": "No space left on device|Disk quota exceeded|ENOSPC: |'ENOSPC'|exceeding the assigned disk space limit",
       "test": [
         "java.io.IOException: No space left on device",
         "Server is exceeding the assigned disk space limit, stopping process now.",
@@ -748,17 +773,22 @@
       "has": [
         "UnknownHostException",
         "Temporary failure in name resolution",
-        "EAI_AGAIN"
+        "EAI_AGAIN",
+        "getaddrinfo ENOTFOUND",
+        "Name or service not known"
       ],
-      "match": "UnknownHostException: (?<host>[\\w.-]+\\.[\\w-]+)|Temporary failure in name resolution|getaddrinfo EAI_AGAIN (?<host2>[\\w.-]+)",
+      "match": "UnknownHostException: (?<host>[\\w.-]+\\.[\\w-]+)|Temporary failure in name resolution|getaddrinfo EAI_AGAIN (?<host2>[\\w.-]+)|getaddrinfo ENOTFOUND (?<host3>[\\w.-]+)|\\[Errno -2\\] Name or service not known",
       "test": [
         "java.net.UnknownHostException: api.example.com",
         "curl: (6) Temporary failure in name resolution",
-        "Error: getaddrinfo EAI_AGAIN api.example.com"
+        "Error: getaddrinfo EAI_AGAIN api.example.com",
+        "Error: getaddrinfo ENOTFOUND nohost.invalid",
+        "<urlopen error [Errno -2] Name or service not known>"
       ],
       "not": [
         "Resolved api.example.com"
-      ]
+      ],
+      "from": "run here: Node.js 22.24 and Python 3.13"
     },
     {
       "id": "library-missing",
@@ -808,7 +838,7 @@
       "has": [
         "SQLITE_BUSY"
       ],
-      "match": "\\[?SQLITE_BUSY\\]?",
+      "match": "\\[SQLITE_BUSY\\]|SQLITE_BUSY: |'SQLITE_BUSY'",
       "test": [
         "org.sqlite.SQLiteException: [SQLITE_BUSY] The database file is locked (database is locked)"
       ],
@@ -835,16 +865,19 @@
       "level": "problem",
       "has": [
         "Communications link failure",
-        "ECONNREFUSED"
+        "ECONNREFUSED",
+        "Unable to establish a connection to the database"
       ],
-      "match": "Communications link failure|ECONNREFUSED (?<at>[\\w.:-]+:(?:3306|5432|27017|6379))\\b",
+      "match": "Communications link failure|ECONNREFUSED (?<at>[\\w.:-]+:(?:3306|5432|27017|6379))\\b|Unable to establish a connection to the database \\(ECONNREFUSED\\)",
       "test": [
         "com.mysql.cj.jdbc.exceptions.CommunicationsException: Communications link failure",
-        "Error: connect ECONNREFUSED 127.0.0.1:3306"
+        "Error: connect ECONNREFUSED 127.0.0.1:3306",
+        "[      script:oxmysql] Unable to establish a connection to the database (ECONNREFUSED)!"
       ],
       "not": [
         "Error: connect ECONNREFUSED 127.0.0.1:8080"
-      ]
+      ],
+      "from": "https://github.com/overextended/oxmysql/issues/293"
     },
     {
       "id": "database-many",
@@ -852,7 +885,7 @@
       "has": [
         "Too many connections"
       ],
-      "match": "SQL.*Too many connections|ER_CON_COUNT_ERROR",
+      "match": "SQL.*Too many connections|ER_CON_COUNT_ERROR: |'ER_CON_COUNT_ERROR'",
       "test": [
         "java.sql.SQLNonTransientConnectionException: Data source rejected establishment of connection,  message from server: \"Too many connections\""
       ],
@@ -1078,7 +1111,7 @@
       "has": [
         "Cannot find module '"
       ],
-      "match": "Cannot find module '(?<module>[^']+)'",
+      "match": "Cannot find module '(?<module>(?![./])[^']+)'",
       "test": [
         "Error: Cannot find module 'discord.js'"
       ],
@@ -1130,6 +1163,997 @@
       ],
       "not": [
         "Intents: guilds, messages"
+      ]
+    },
+    {
+      "id": "java-need",
+      "level": "stop",
+      "has": [
+        "requires running the server with Java"
+      ],
+      "from": "https://github.com/pterodactyl/panel/pull/5147 and run here: Paper 26.4.1 with Java 21",
+      "match": "^(?:\\[[^\\]]*\\]: )?(?<program>\\S+ [\\w.-]+)(?: and newer)? requires running the server with Java (?<need>\\d+) or above",
+      "test": [
+        "Minecraft 26.1 and newer requires running the server with Java 25 or above. For information on how to update Java, see https://docs.papermc.io/misc/java-install",
+        "Minecraft 1.19 requires running the server with Java 17 or above. Download Java 17 (or above) from https://adoptium.net/"
+      ],
+      "not": [
+        "The wiki says this plugin requires Java 17 or above"
+      ]
+    },
+    {
+      "id": "java-reader",
+      "level": "problem",
+      "has": [
+        "Unsupported class file major version"
+      ],
+      "minus": {
+        "need": 44
+      },
+      "from": "https://github.com/ProfElements/DynaTech/issues/226",
+      "match": "Unsupported class file major version (?<need>\\d+)",
+      "test": [
+        "java.lang.IllegalArgumentException: Unsupported class file major version 65"
+      ],
+      "not": [
+        "Reading class file major version 65"
+      ]
+    },
+    {
+      "id": "java-heap",
+      "level": "stop",
+      "has": [
+        "Invalid maximum heap size",
+        "Invalid initial heap size",
+        "Initial heap size set to a larger value"
+      ],
+      "from": "run here: Java 21 with -Xmx0M, and with -Xms above -Xmx",
+      "match": "^(?:Error: )?(?:Invalid (?:maximum|initial) heap size|Initial heap size set to a larger value than the maximum heap size)",
+      "test": [
+        "Invalid maximum heap size: -Xmx0M",
+        "Initial heap size set to a larger value than the maximum heap size"
+      ],
+      "not": [
+        "Maximum heap size: 2048M"
+      ]
+    },
+    {
+      "id": "java-collector",
+      "level": "stop",
+      "has": [
+        "Multiple garbage collectors selected"
+      ],
+      "from": "run here: Java 21 with -XX:+UseG1GC -XX:+UseZGC",
+      "match": "Multiple garbage collectors selected",
+      "test": [
+        "Error occurred during initialization of VM: Multiple garbage collectors selected"
+      ],
+      "not": [
+        "Using garbage collector G1"
+      ]
+    },
+    {
+      "id": "java-experimental",
+      "level": "stop",
+      "has": [
+        "is experimental and must be enabled"
+      ],
+      "from": "run here: Java 21 with -XX:G1NewSizePercent=30",
+      "match": "VM option '(?<flag>[^']+)' is experimental and must be enabled via",
+      "test": [
+        "Error: VM option 'G1NewSizePercent' is experimental and must be enabled via -XX:+UnlockExperimentalVMOptions."
+      ],
+      "not": [
+        "This feature is experimental and must be enabled in the settings"
+      ]
+    },
+    {
+      "id": "java-class",
+      "level": "stop",
+      "has": [
+        "Could not find or load main class"
+      ],
+      "from": "run here: Java 21, a start command with a wrong word",
+      "match": "Error: Could not find or load main class (?<class>\\S+)",
+      "test": [
+        "Error: Could not find or load main class Nothing"
+      ],
+      "not": [
+        "Loaded main class net.minecraft.server.Main"
+      ]
+    },
+    {
+      "id": "java-args",
+      "level": "stop",
+      "has": [
+        "Error: could not open `"
+      ],
+      "from": "run here: Java 21 with @args.txt and no such file",
+      "match": "^Error: could not open `(?<file>[^']+)'",
+      "test": [
+        "Error: could not open `args.txt'"
+      ],
+      "not": [
+        "Error: could not open the shop menu"
+      ]
+    },
+    {
+      "id": "java-agent",
+      "level": "stop",
+      "has": [
+        "Error opening zip file or JAR manifest missing"
+      ],
+      "from": "run here: Java 21 with -javaagent:nope.jar",
+      "match": "Error opening zip file or JAR manifest missing : (?<file>\\S+)",
+      "test": [
+        "Error opening zip file or JAR manifest missing : nope.jar"
+      ],
+      "not": [
+        "Opening zip file world.zip"
+      ]
+    },
+    {
+      "id": "java-stack",
+      "level": "problem",
+      "has": [
+        "java.lang.StackOverflowError"
+      ],
+      "from": "run here: Java 21, a method that calls itself",
+      "match": "^(?:Caused by: |Exception in thread \"[^\"]*\" )?java\\.lang\\.StackOverflowError",
+      "test": [
+        "Exception in thread \"main\" java.lang.StackOverflowError"
+      ],
+      "not": [
+        "[12:01:20] [Server thread/INFO]: <Steve> what is java.lang.StackOverflowError?"
+      ]
+    },
+    {
+      "id": "zip-broken",
+      "level": "problem",
+      "has": [
+        "zip END header not found"
+      ],
+      "from": "run here: Java 21 opening a cut off jar",
+      "match": "ZipException: zip END header not found",
+      "test": [
+        "java.util.zip.ZipException: zip END header not found"
+      ],
+      "not": [
+        "Reading zip END header"
+      ]
+    },
+    {
+      "id": "certificate",
+      "level": "problem",
+      "has": [
+        "PKIX path building failed",
+        "CERTIFICATE_VERIFY_FAILED"
+      ],
+      "from": "run here: Java 21 and Python 3.13 against a server with its own certificate",
+      "match": "PKIX path building failed|CERTIFICATE_VERIFY_FAILED\\] certificate verify failed",
+      "test": [
+        "javax.net.ssl.SSLHandshakeException: (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target",
+        "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate (_ssl.c:1035)>"
+      ],
+      "not": [
+        "Certificate verified, connected"
+      ]
+    },
+    {
+      "id": "open-files",
+      "level": "problem",
+      "has": [
+        "Too many open files"
+      ],
+      "from": "run here: Java 21 with a small limit of open files",
+      "match": "(?:Exception|Error|error)\\b.*\\(?Too many open files",
+      "test": [
+        "java.io.FileNotFoundException: /etc/hosts (Too many open files)"
+      ],
+      "not": [
+        "[12:01:20] [Server thread/INFO]: <Steve> Too many open files on my desk"
+      ]
+    },
+    {
+      "id": "program-missing",
+      "level": "stop",
+      "has": [
+        "sh: line ",
+        ": not found"
+      ],
+      "from": "run here: bash 5, the sh of Alpine and of Debian, a program that is not there",
+      "match": "^\\S*sh: line \\d+: (?<file>\\S+): No such file or directory|^\\S*sh: (?:line )?\\d+: (?<file2>\\S*/\\S*): not found$",
+      "test": [
+        "bash: line 1: ./server.x86_64: No such file or directory",
+        "/entrypoint.sh: line 15: ./TerrariaServer.bin.x86_64: No such file or directory",
+        "sh: line 0: ./x: not found",
+        "sh: 1: ./x: not found"
+      ],
+      "not": [
+        "cat: notes.txt: No such file or directory"
+      ]
+    },
+    {
+      "id": "command-missing",
+      "level": "stop",
+      "has": [
+        ": command not found",
+        ": not found"
+      ],
+      "from": "run here: bash 5, the sh of Alpine and of Debian",
+      "match": "^\\S*sh: line \\d+: (?<command>\\S+): command not found|^\\S*sh: (?:line )?\\d+: (?<command2>[^\\s/]+): not found$",
+      "test": [
+        "bash: line 1: javaa: command not found",
+        "sh: line 0: nope: not found",
+        "sh: 1: nope: not found"
+      ],
+      "not": [
+        "[12:01:20] [Server thread/INFO]: /shop: command not found"
+      ]
+    },
+    {
+      "id": "script-lines",
+      "level": "stop",
+      "has": [
+        "cannot execute: required file not found",
+        "bad interpreter"
+      ],
+      "from": "run here: bash 5, a script with Windows line ends",
+      "match": "^\\S*sh: (?:line \\d+: )?(?<file>\\S+): (?:cannot execute: required file not found|.*bad interpreter)",
+      "test": [
+        "bash: line 1: ./crlf.sh: cannot execute: required file not found"
+      ],
+      "not": [
+        "The required file not found in the pack was skipped"
+      ]
+    },
+    {
+      "id": "program-crash",
+      "level": "stop",
+      "has": [
+        "Segmentation fault"
+      ],
+      "from": "run here: bash 5, a program that reads foreign memory",
+      "match": "^\\S*sh: line \\d+:\\s+\\d+ Segmentation fault",
+      "test": [
+        "bash: line 1:    23 Segmentation fault         ./server"
+      ],
+      "not": [
+        "[12:01:20] [Server thread/INFO]: <Steve> Segmentation fault lol"
+      ]
+    },
+    {
+      "id": "cpu-old",
+      "level": "stop",
+      "has": [
+        "Illegal instruction"
+      ],
+      "from": "run here: bash 5, a program with an unknown instruction",
+      "match": "^\\S*sh: line \\d+:\\s+\\d+ Illegal instruction",
+      "test": [
+        "bash: line 1:    34 Illegal instruction     ./server"
+      ],
+      "not": [
+        "Illegal instruction in the script of the quest"
+      ]
+    },
+    {
+      "id": "read-only",
+      "level": "problem",
+      "has": [
+        "Read-only file system",
+        "EROFS"
+      ],
+      "from": "run here: bash 5 and a file outside the server folder",
+      "match": "^\\S*sh: line \\d+: (?<file>\\S+): Read-only file system|EROFS: read-only file system, \\w+ '(?<file2>[^']+)'|Read-only file system: '(?<file3>[^']+)'",
+      "test": [
+        "bash: line 1: /r/zz: Read-only file system"
+      ],
+      "not": [
+        "Mounted a Read-only file system for the maps"
+      ]
+    },
+    {
+      "id": "node-file",
+      "level": "stop",
+      "has": [
+        "Cannot find module '"
+      ],
+      "from": "run here: Node.js 22.24, a start file that is not there",
+      "match": "Cannot find module '(?<file>[./][^']*)'",
+      "test": [
+        "Error: Cannot find module '/home/container/index.js'",
+        "Error: Cannot find module './config.json'"
+      ],
+      "not": [
+        "Error: Cannot find module 'express'"
+      ]
+    },
+    {
+      "id": "node-package",
+      "level": "stop",
+      "has": [
+        "Could not read package.json"
+      ],
+      "from": "run here: npm 10.9 in an empty folder",
+      "match": "npm (?:error|ERR!) enoent Could not read package\\.json",
+      "test": [
+        "npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/home/container/package.json'"
+      ],
+      "not": [
+        "npm error A complete log of this run can be found in: /home/node/.npm/_logs/1-debug-0.log"
+      ]
+    },
+    {
+      "id": "node-script",
+      "level": "stop",
+      "has": [
+        "Missing script: \""
+      ],
+      "from": "run here: npm 10.9, a package.json without scripts",
+      "match": "npm (?:error|ERR!) Missing script: \"(?<script>[^\"]+)\"",
+      "test": [
+        "npm error Missing script: \"start\""
+      ],
+      "not": [
+        "npm error To see a list of scripts, run:"
+      ]
+    },
+    {
+      "id": "node-kind",
+      "level": "stop",
+      "has": [
+        "Cannot use import statement outside a module",
+        "ERR_REQUIRE_ESM",
+        "ERR_REQUIRE_ASYNC_MODULE"
+      ],
+      "from": "run here: Node.js 22.24, import in a .cjs file and require of a module that waits",
+      "match": "SyntaxError: Cannot use import statement outside a module|\\[ERR_REQUIRE_(?:ESM|ASYNC_MODULE)\\]",
+      "test": [
+        "SyntaxError: Cannot use import statement outside a module",
+        "Error [ERR_REQUIRE_ASYNC_MODULE]: require() cannot be used on an ESM graph with top-level await. Use import() instead."
+      ],
+      "not": [
+        "Loaded 3 modules with import"
+      ]
+    },
+    {
+      "id": "node-syntax",
+      "level": "stop",
+      "has": [
+        "SyntaxError: Unexpected",
+        "SyntaxError: missing )",
+        "SyntaxError: Invalid or unexpected token"
+      ],
+      "from": "run here: Node.js 22.24, a file with \"const x = ;\"",
+      "match": "^SyntaxError: (?!.*JSON)(?<why>Unexpected (?:token|identifier|end of input|string|number).*|missing \\) .*|Invalid or unexpected token)$",
+      "test": [
+        "SyntaxError: Unexpected token ';'",
+        "SyntaxError: Unexpected end of input"
+      ],
+      "not": [
+        "SyntaxError: Unexpected token } in JSON at position 7"
+      ]
+    },
+    {
+      "id": "json-broken",
+      "level": "problem",
+      "has": [
+        "JSON at position",
+        "is not valid JSON",
+        "JSONDecodeError",
+        "in JSON at"
+      ],
+      "from": "run here: Node.js 22.24 and Python 3.13 reading a broken json file",
+      "match": "^(?:Uncaught )?SyntaxError: (?:(?<file>/\\S+\\.json): )?.*(?:in JSON at position|is not valid JSON|JSON at position)|^json\\.decoder\\.JSONDecodeError: ",
+      "test": [
+        "SyntaxError: /home/container/config.json: Expected double-quoted property name in JSON at position 7 (line 1 column 8)",
+        "json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+      ],
+      "not": [
+        "Reading the JSON at position 7"
+      ]
+    },
+    {
+      "id": "node-memory",
+      "level": "stop",
+      "has": [
+        "JavaScript heap out of memory"
+      ],
+      "from": "run here: Node.js 22.24 with --max-old-space-size=20",
+      "match": "^FATAL ERROR: .*JavaScript heap out of memory",
+      "test": [
+        "FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory"
+      ],
+      "not": [
+        "[12:01:20] <Steve> JavaScript heap out of memory again?"
+      ]
+    },
+    {
+      "id": "node-version",
+      "level": "problem",
+      "has": [
+        "npm error notsup Required:",
+        "npm ERR! notsup Required:"
+      ],
+      "from": "run here: npm 10.9 with engine-strict and a package for a later Node.js",
+      "match": "npm (?:error|ERR!) notsup Required: \\{\"node\":\"(?<need>[^\"]+)\"",
+      "test": [
+        "npm error notsup Required: {\"node\":\">=99\"}"
+      ],
+      "not": [
+        "npm error notsup Not compatible with your version of node/npm: x@1.0.0"
+      ]
+    },
+    {
+      "id": "node-undefined",
+      "level": "problem",
+      "has": [
+        "Cannot read properties of "
+      ],
+      "from": "run here: Node.js 22.24",
+      "match": "^(?:Uncaught )?TypeError: Cannot read properties of (?:undefined|null) \\(reading '(?<name>[^']+)'\\)",
+      "test": [
+        "TypeError: Cannot read properties of undefined (reading 'length')"
+      ],
+      "not": [
+        "Cannot read properties of the item"
+      ]
+    },
+    {
+      "id": "service-away",
+      "level": "problem",
+      "has": [
+        "ECONNREFUSED"
+      ],
+      "from": "run here: Node.js 22.24 connecting to a closed port",
+      "match": "connect ECONNREFUSED (?<at>\\S+:(?!(?:3306|5432|27017|6379)\\b)\\d+)",
+      "test": [
+        "Error: connect ECONNREFUSED 127.0.0.1:8081"
+      ],
+      "not": [
+        "Error: connect ECONNREFUSED 127.0.0.1:3306"
+      ]
+    },
+    {
+      "id": "python-file",
+      "level": "stop",
+      "has": [
+        "can't open file '"
+      ],
+      "from": "run here: Python 3.13, a start file that is not there",
+      "match": "python[\\d.]*: can't open file '(?<file>[^']+)'",
+      "test": [
+        "python: can't open file '/home/container/app.py': [Errno 2] No such file or directory"
+      ],
+      "not": [
+        "The editor can't open file 'notes'"
+      ]
+    },
+    {
+      "id": "python-syntax",
+      "level": "stop",
+      "has": [
+        "SyntaxError: invalid syntax",
+        "SyntaxError: Missing parentheses",
+        "IndentationError: ",
+        "TabError: "
+      ],
+      "from": "run here: Python 3.13, four files with mistakes",
+      "match": "^(?:SyntaxError: (?<why>invalid syntax|Missing parentheses in call to .*)|(?:IndentationError|TabError): (?<why2>.+))",
+      "test": [
+        "SyntaxError: invalid syntax",
+        "SyntaxError: Missing parentheses in call to 'print'. Did you mean print(...)?",
+        "IndentationError: expected an indented block after 'if' statement on line 1",
+        "TabError: inconsistent use of tabs and spaces in indentation"
+      ],
+      "not": [
+        "Checked for SyntaxError: none"
+      ]
+    },
+    {
+      "id": "python-setting",
+      "level": "stop",
+      "has": [
+        "KeyError: '"
+      ],
+      "from": "run here: Python 3.13, os.environ['TOKEN'] without the variable",
+      "match": "^KeyError: '(?<name>[A-Z][A-Z0-9_]{2,})'$",
+      "test": [
+        "KeyError: 'TOKEN'"
+      ],
+      "not": [
+        "KeyError: 'name'"
+      ]
+    },
+    {
+      "id": "file-absent",
+      "level": "problem",
+      "has": [
+        "FileNotFoundError: [Errno 2]",
+        "ENOENT: no such file or directory"
+      ],
+      "from": "run here: Python 3.13 and Node.js 22.24 opening a file that is not there",
+      "match": "^(?:FileNotFoundError: \\[Errno 2\\] No such file or directory: '(?<file>[^']+)'|(?:Uncaught )?(?:Error: )?ENOENT: no such file or directory, \\w+ '(?<file2>[^']+)')",
+      "test": [
+        "FileNotFoundError: [Errno 2] No such file or directory: 'config.json'",
+        "Error: ENOENT: no such file or directory, open 'config.json'"
+      ],
+      "not": [
+        "npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/home/container/package.json'"
+      ]
+    },
+    {
+      "id": "python-name",
+      "level": "stop",
+      "has": [
+        "ImportError: cannot import name"
+      ],
+      "from": "run here: Python 3.13",
+      "match": "^ImportError: cannot import name '(?<name>[^']+)' from '(?<module>[^']+)'",
+      "test": [
+        "ImportError: cannot import name 'nothere' from 'os' (/usr/local/lib/python3.13/os.py)"
+      ],
+      "not": [
+        "ImportError: No module named 'yaml'"
+      ]
+    },
+    {
+      "id": "python-memory",
+      "level": "stop",
+      "has": [
+        "MemoryError"
+      ],
+      "from": "run here: Python 3.13 asking for too much memory",
+      "match": "^MemoryError(?::.*)?$",
+      "test": [
+        "MemoryError"
+      ],
+      "not": [
+        "Watching for MemoryError in the plugin"
+      ]
+    },
+    {
+      "id": "python-list",
+      "level": "problem",
+      "has": [
+        "Could not open requirements file"
+      ],
+      "from": "run here: pip with a requirements.txt that is not there",
+      "match": "^ERROR: Could not open requirements file: .*'(?<file>[^']+)'",
+      "test": [
+        "ERROR: Could not open requirements file: [Errno 2] No such file or directory: 'requirements.txt'"
+      ],
+      "not": [
+        "Reading the requirements file"
+      ]
+    },
+    {
+      "id": "python-package",
+      "level": "problem",
+      "has": [
+        "No matching distribution found for"
+      ],
+      "from": "run here: pip with a package that does not exist",
+      "match": "^ERROR: No matching distribution found for (?<package>\\S+)",
+      "test": [
+        "ERROR: No matching distribution found for nothere-really==9"
+      ],
+      "not": [
+        "Found a matching distribution for flask"
+      ]
+    },
+    {
+      "id": "python-loop",
+      "level": "problem",
+      "has": [
+        "RecursionError: "
+      ],
+      "from": "run here: Python 3.13, a function that calls itself",
+      "match": "^RecursionError: maximum recursion depth exceeded",
+      "test": [
+        "RecursionError: maximum recursion depth exceeded"
+      ],
+      "not": [
+        "The recursion depth of the menu is 4"
+      ]
+    },
+    {
+      "id": "node-none",
+      "level": "stop",
+      "has": [
+        "is not in this registry"
+      ],
+      "from": "run here: npm 10.9 with a package that does not exist",
+      "match": "npm (?:error|ERR!) 404\\s+'(?<package>[^']+)' is not in this registry",
+      "test": [
+        "npm error 404  'zzz-not-there-zrzur-12345@1' is not in this registry."
+      ],
+      "not": [
+        "npm error 404 Note that you can also install from a"
+      ]
+    },
+    {
+      "id": "mod-java",
+      "level": "stop",
+      "has": [
+        "(java), but only the wrong version"
+      ],
+      "from": "https://github.com/IrisShaders/Iris/issues/3270",
+      "match": "[Mm]od '(?<mod>[^']+)' \\([^)]+\\) \\S+ requires (?:version |any version between )?(?<need>\\d+).* of '[^']+' \\(java\\), but only the wrong version is present: (?<have>[^!]+)!",
+      "test": [
+        "\t - Mod 'Iris' (iris) 1.11.0+mc26.4 requires version 25 or later of 'OpenJDK 64-Bit Server VM' (java), but only the wrong version is present: 21!"
+      ],
+      "not": [
+        "\t - Mod 'Iris' (iris) 1.8.0 requires version 0.6.0 of mod 'Sodium' (sodium), but only the wrong version is present: 0.5.8!"
+      ]
+    },
+    {
+      "id": "mod-game",
+      "level": "stop",
+      "has": [
+        "(minecraft), but only the wrong version"
+      ],
+      "from": "run here: Fabric Loader 0.20.1 with Minecraft 1.21.1 and Lithium for 26.4",
+      "match": "[Mm]od '(?<mod>[^']+)' \\([^)]+\\) \\S+ requires (?<need>.+?) of '[^']+' \\(minecraft\\), but only the wrong version is present: (?<have>[^!]+)!",
+      "test": [
+        "\t - Mod 'Lithium' (lithium) 0.27.1+mc26.4 requires any version between 26.4 (inclusive) and 26.5- (exclusive) of 'Minecraft' (minecraft), but only the wrong version is present: 1.21.1!"
+      ],
+      "not": [
+        "\t - Replace 'Minecraft' (minecraft) 1.21.1 with any version between 26.4 (inclusive) and 26.5- (exclusive)."
+      ]
+    },
+    {
+      "id": "client-details",
+      "level": "problem",
+      "has": [
+        "Unable to verify player details"
+      ],
+      "from": "https://github.com/minekube/gate/issues/232",
+      "match": "Disconnecting .*: Unable to verify player details",
+      "test": [
+        "[00:27:09 INFO]: Disconnecting com.mojang.authlib.GameProfile@1f2e[id=<null>,name=Steve] (/203.0.113.7:51234): Unable to verify player details"
+      ],
+      "not": [
+        "[00:27:09 INFO]: Player details loaded"
+      ]
+    },
+    {
+      "id": "client-session",
+      "level": "hint",
+      "has": [
+        "tried to join with an invalid session"
+      ],
+      "from": "https://github.com/ViaVersion/ViaFabric/issues/529",
+      "match": "\\]: Username '(?<player>[^']+)' tried to join with an invalid session",
+      "test": [
+        "[21:22:41] [User Authenticator #1/ERROR]: Username 'Patbox' tried to join with an invalid session"
+      ],
+      "not": [
+        "[21:22:41] [Server thread/INFO]: Patbox joined the game"
+      ]
+    },
+    {
+      "id": "proxy-server",
+      "level": "problem",
+      "has": [
+        "unable to connect to server "
+      ],
+      "from": "https://github.com/aternosorg/codex-minecraft/pull/283",
+      "match": "\\[connected player\\] .*: unable to connect to server (?<name>\\S+)",
+      "test": [
+        "[12:00:01 ERROR]: [connected player] Steve (/203.0.113.7:51234): unable to connect to server lobby"
+      ],
+      "not": [
+        "[12:00:01 INFO]: [connected player] Steve (/203.0.113.7:51234) has connected"
+      ]
+    },
+    {
+      "id": "crash-entity",
+      "level": "stop",
+      "has": [
+        "Description: Ticking "
+      ],
+      "from": "https://github.com/AngelDGr/The-Conjunction-of-the-Spheres/issues/8 and https://github.com/GTNewHorizons/GT-New-Horizons-Modpack/issues/28030",
+      "match": "^Description: Ticking (?<what>entity|block entity|player)\\s*$",
+      "test": [
+        "Description: Ticking entity",
+        "Description: Ticking block entity"
+      ],
+      "not": [
+        "Description: Ticking clock for your base"
+      ]
+    },
+    {
+      "id": "crash-report",
+      "level": "stop",
+      "has": [
+        "This crash report has been saved to: "
+      ],
+      "from": "https://github.com/fmy-xfk/StationBuilder/issues/8",
+      "match": "\\]: This crash report has been saved to: \\S*?(?<file>crash-reports/\\S+)",
+      "test": [
+        "[21:01:05] [Server thread/ERROR]: This crash report has been saved to: /home/container/./crash-reports/crash-2026-12-26_21.01.05-server.txt"
+      ],
+      "not": [
+        "[21:01:05] [Server thread/INFO]: No crash report has been saved"
+      ]
+    },
+    {
+      "id": "fivem-hitch",
+      "level": "hint",
+      "times": 3,
+      "has": [
+        "hitch warning: timer interval of"
+      ],
+      "from": "https://github.com/citizenfx/fivem/issues/1360",
+      "match": "(?:server|network) thread hitch warning: timer interval of (?<ms>\\d+) milliseconds",
+      "test": [
+        "[    c-scripting-core] server thread hitch warning: timer interval of 370 milliseconds",
+        "[   citizen-server-impl] network thread hitch warning: timer interval of 370 milliseconds"
+      ],
+      "not": [
+        "[    c-scripting-core] server thread started"
+      ]
+    },
+    {
+      "id": "fivem-parse",
+      "level": "problem",
+      "has": [
+        "Error parsing script @"
+      ],
+      "from": "https://github.com/xer0xde/fivem-backdoor/issues/1",
+      "match": "Error parsing script @(?<file>\\S+) in resource (?<resource>[^:]+): (?:@\\S+?:(?<line>\\d+): )?(?<why>.+?)(?:\\^7)?\\s*$",
+      "test": [
+        "Error parsing script @fivem-greenzone/server.lua in resource fivem-greenzone: @fivem-greenzone/server.lua:2070: unexpected symbol near '}'"
+      ],
+      "not": [
+        "Parsing script @fivem-greenzone/server.lua"
+      ]
+    },
+    {
+      "id": "fivem-needs",
+      "level": "problem",
+      "has": [
+        "Could not find dependency "
+      ],
+      "from": "https://github.com/Tazi0/Core/issues/8",
+      "match": "Could not find dependency (?!/)(?<need>\\S+) for resource (?<resource>\\S+?)\\.(?:\\^7)?\\s*$",
+      "test": [
+        "[    c-resources-core] Could not find dependency menuv for resource Core-main."
+      ],
+      "not": [
+        "[    c-resources-core] Could not find dependency /server:5104 for resource Core-main."
+      ]
+    },
+    {
+      "id": "factorio-newer",
+      "level": "stop",
+      "has": [
+        "because it is higher than the game version"
+      ],
+      "from": "https://github.com/clusterio/clusterio/issues/1006",
+      "match": "Map version (?<saved>[\\d.]+)\\S* cannot be loaded because it is higher than the game version \\((?<have>[\\d.]+)",
+      "test": [
+        "   0.010 Error GlobalModSettings.cpp:161: Failed to read mod settings: Map version 1.1.110-0 cannot be loaded because it is higher than the game version (1.1.91-0)."
+      ],
+      "not": [
+        "   0.010 Loading map version 1.1.110-0"
+      ]
+    },
+    {
+      "id": "factorio-mod",
+      "level": "stop",
+      "has": [
+        "Failed to load mod \"",
+        "Failed to load mods: __",
+        "caused a non-recoverable error"
+      ],
+      "from": "https://github.com/pyanodon/pybugreports/issues/1292, https://github.com/Julesc013/more-infinite-research/issues/3314 and https://github.com/lveillard/factorio-ai-companion/issues/9",
+      "match": "Failed to load mod \"(?<mod>[^\"]+)\":|Failed to load mods: __(?<mod2>[^/]+?)__/|The mod (?<mod3>.+?) \\([\\d.]+\\) caused a non-recoverable error",
+      "test": [
+        "   1.786 Error ModManager.cpp:1764: Failed to load mod \"pycoalprocessing\": __pycoalprocessing__/data.lua:4: attempt to index a nil value",
+        "Failed to load mods: __more-infinite-research__/data-final-fixes.lua:87: attempt to index field",
+        "  63.120 Error ServerMultiplayerManager.cpp:84: MultiplayerManager failed: \"The mod AI Companion (0.9.0) caused a non-recoverable error."
+      ],
+      "not": [
+        "   0.720 Loading mod base 2.0.28 (data.lua)"
+      ]
+    },
+    {
+      "id": "factorio-map",
+      "level": "stop",
+      "has": [
+        "MultiplayerManager failed: \""
+      ],
+      "from": "https://github.com/0x796935/factorio-achievement-restore/issues/8",
+      "match": "MultiplayerManager failed: \"(?!The mod )(?<why>[^\"]+)\"?",
+      "test": [
+        "  12.300 Error ServerMultiplayerManager.cpp:84: MultiplayerManager failed: \"Corrupt map: unknown item prototype ID 65535.\""
+      ],
+      "not": [
+        "  12.300 Info ServerMultiplayerManager.cpp:84: Multiplayer started"
+      ]
+    },
+    {
+      "id": "zomboid-download",
+      "level": "problem",
+      "has": [
+        "onItemNotDownloaded itemID="
+      ],
+      "from": "https://github.com/Chuckleberry-Finn/moddingAlertSystem/issues/3",
+      "match": "Workshop: onItemNotDownloaded itemID=(?<item>\\d+) result=(?<code>\\d+)",
+      "test": [
+        "LOG  : General     , 1701467613594> Workshop: onItemNotDownloaded itemID=3077900375 result=2"
+      ],
+      "not": [
+        "LOG  : General     , 1701467613594> Workshop: onItemDownloaded itemID=3077900375"
+      ]
+    },
+    {
+      "id": "zomboid-mod",
+      "level": "problem",
+      "has": [
+        "required mod \""
+      ],
+      "from": "https://github.com/Renegade-Master/zomboid-dedicated-server/issues/81",
+      "match": "required mod \"(?<mod>[^\"]+)\" not found",
+      "test": [
+        "LOG  : Mod         , 1650000000000> 1,234> required mod \"SkillRecoveryJournal\" not found"
+      ],
+      "not": [
+        "LOG  : Mod         , 1650000000000> 1,234> loading SkillRecoveryJournal"
+      ]
+    },
+    {
+      "id": "zomboid-password",
+      "level": "stop",
+      "has": [
+        "Enter new administrator password"
+      ],
+      "from": "https://github.com/LacledesLAN/gamesvr-pzomboid/issues/2",
+      "match": "> Enter new administrator password:",
+      "test": [
+        "LOG  : General     , 1701467613594> 104,552,794> Enter new administrator password:"
+      ],
+      "not": [
+        "LOG  : General     , 1701467613594> The administrator password is set"
+      ]
+    },
+    {
+      "id": "zomboid-world",
+      "level": "stop",
+      "has": [
+        "WorldDictionaryException"
+      ],
+      "from": "https://github.com/rehan-remade/universal-modder/pull/33",
+      "match": "WorldDictionaryException: (?:World loading could not proceed|.+)",
+      "test": [
+        "zombie.world.WorldDictionaryException: World loading could not proceed, there are script load errors."
+      ],
+      "not": [
+        "Saving WorldDictionary"
+      ]
+    },
+    {
+      "id": "unreal-crash",
+      "level": "stop",
+      "has": [
+        "CommonUnixCrashHandler: Signal="
+      ],
+      "from": "https://github.com/porisius/FicsitRemoteMonitoring/issues/330 and https://github.com/KagurazakaNyaa/palworld-docker/issues/22",
+      "match": "CommonUnixCrashHandler: Signal=(?<signal>\\d+)",
+      "test": [
+        "CommonUnixCrashHandler: Signal=11",
+        "CommonUnixCrashHandler: Signal=5"
+      ],
+      "not": [
+        "CommonUnixCrashHandler: installed"
+      ]
+    },
+    {
+      "id": "unreal-memory",
+      "level": "stop",
+      "has": [
+        "Ran out of memory allocating "
+      ],
+      "from": "https://github.com/Uuvana-Studios/longvinter-windows-client/issues/1733",
+      "match": "Ran out of memory allocating (?<bytes>\\d+) bytes",
+      "test": [
+        "Ran out of memory allocating 1576960 bytes with alignment 0"
+      ],
+      "not": [
+        "Allocating 1576960 bytes"
+      ]
+    },
+    {
+      "id": "unreal-fatal",
+      "level": "stop",
+      "has": [
+        "LowLevelFatalError [File:"
+      ],
+      "from": "https://github.com/arkmanager/ark-server-tools/issues/778",
+      "match": "LowLevelFatalError \\[File:.*?(?<file>[\\w.]+)\\] ?\\[Line: ?(?<line>\\d+)\\]",
+      "test": [
+        "LowLevelFatalError [File:Y:\\build\\ARK\\Engine\\Source\\Runtime\\CoreUObject\\Private\\LinkerLoad.cpp] [Line: 3865]"
+      ],
+      "not": [
+        "LogInit: Build: ++ARK+Main"
+      ]
+    },
+    {
+      "id": "terraria-world",
+      "level": "stop",
+      "has": [
+        "Load failed!  No backup found."
+      ],
+      "from": "https://github.com/tModLoader/tModLoader/issues/3327",
+      "match": "Load failed!  No backup found\\.",
+      "test": [
+        "Load failed!  No backup found."
+      ],
+      "not": [
+        "Load failed!  A backup was found."
+      ]
+    },
+    {
+      "id": "dotnet",
+      "level": "stop",
+      "has": [
+        "You must install or update .NET to run this application."
+      ],
+      "from": "https://github.com/stride3d/stride/issues/4539",
+      "match": "You must install or update \\.NET to run this application\\.",
+      "test": [
+        "You must install or update .NET to run this application."
+      ],
+      "not": [
+        "Using .NET 9.0.0"
+      ]
+    },
+    {
+      "id": "dotnet-icu",
+      "level": "stop",
+      "has": [
+        "Couldn't find a valid ICU package"
+      ],
+      "from": "https://github.com/mdzip-project/mdzip-cli/issues/15",
+      "match": "Couldn't find a valid ICU package installed on the system",
+      "test": [
+        "Process terminated. Couldn't find a valid ICU package installed on the system. Please install libicu (or icu-libs) using your package manager and try again."
+      ],
+      "not": [
+        "Loaded ICU 74"
+      ]
+    },
+    {
+      "id": "steam-slow",
+      "level": "problem",
+      "has": [
+        "Timed out waiting for AppInfo update"
+      ],
+      "from": "https://github.com/mdarkness1988/Rust-Server/issues/15",
+      "match": "ERROR! Timed out waiting for AppInfo update",
+      "test": [
+        "ERROR! Timed out waiting for AppInfo update."
+      ],
+      "not": [
+        "Waiting for AppInfo update"
+      ]
+    },
+    {
+      "id": "steam-limit",
+      "level": "stop",
+      "has": [
+        "ERROR (Rate Limit Exceeded)"
+      ],
+      "from": "https://github.com/pelican-eggs/games-steamcmd/issues/226",
+      "match": "ERROR \\(Rate Limit Exceeded\\)",
+      "test": [
+        "Logging in user 'someone' [U:1:0] to Steam Public...ERROR (Rate Limit Exceeded)"
+      ],
+      "not": [
+        "Logging in user to Steam Public...OK"
       ]
     }
   ]

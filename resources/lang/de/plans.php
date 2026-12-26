@@ -8,4 +8,6 @@ return [
     'outside' => 'An mclo.gs senden',
     'outside_help' => 'Nur wenn es auch für das Panel eingeschaltet ist.',
     'closing.stays' => 'Bestehende Links gelten bis zum Ablauf. Um einen früher zurückzunehmen, muss die Seite wieder offen sein.',
+    'repairs' => 'Reparieren auf Knopfdruck',
+    'repairs_help' => 'Nur wo es auch für das Panel eingeschaltet ist. Was repariert wurde, lässt sich immer zurücknehmen.',
 ];

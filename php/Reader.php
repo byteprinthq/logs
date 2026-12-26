@@ -101,7 +101,12 @@ final readonly class Reader
     /** What the console showed last. Some problems never reach a file. */
     public function console(ReadsServerLogs $logs): Part
     {
-        $body = implode("\n", $logs->read($this->server));
+        try {
+            $body = implode("\n", $logs->read($this->server));
+        } catch (DaemonConnectionException $no) {
+            // Between two runs there is no container to read from, and the node says 500. Silence is something else.
+            $body = $no->getStatusCode() < 502 ? '' : throw $no;
+        }
 
         return Part::of('', 0, $body === '' ? '' : $body."\n", strlen($body) + 1, carets: $this->carets);
     }

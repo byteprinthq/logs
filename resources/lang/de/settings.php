@@ -11,7 +11,6 @@ return [
     'megabytes' => 'Größte Datei, in MB',
     'megabytes_help' => 'Größere werden nicht geöffnet. Dateien werden in Teilen gelesen, die Node schickt sie aber jedes Mal von vorn, daher kosten sehr große Dateien Zeit. Auch gepackte Dateien werden bis zu dieser Größe geöffnet.',
     'hint' => 'Grund auf der Konsole',
-    'hint_help' => 'Ist ein Server aus und ein bekanntes Problem hat ihn gehindert, sagt es die Seite der Konsole.',
     'own_rules' => 'Eigene Regeln',
     'own_rules_help' => 'JSON, eine Liste von Regeln wie in data/rules.json, mit eigenem title und do. Die README zeigt ein Beispiel. Jede Regel wird vor dem Speichern an ihren eigenen Testzeilen probiert.',
     'share_on' => 'Links für Leute ohne Konto',
@@ -20,4 +19,7 @@ return [
     'share_days_help' => 'Wer teilt, wählt eine Zeit bis zu dieser.',
     'mclogs' => 'Auch mclo.gs anbieten',
     'mclogs_help' => 'Ein Dienst von anderen für Logs von Minecraft. Wählt ihn jemand, verlässt der bereinigte Text dieses Panel und liegt auf deren Rechnern, bis ihn 90 Tage lang niemand angesehen hat.',
+    'repairs' => 'Reparieren auf Knopfdruck',
+    'repairs_help' => 'Wo eine Reparatur sicher ist, sehen alle, die sie auch von Hand machen dürften, einen Knopf dafür. Er zeigt vorher, was sich ändert, und lässt sich 30 Tage lang zurücknehmen. Aus: Nur der Rat wird gezeigt.',
+    'hint_help' => 'Sobald ein bekanntes Problem in der Konsole steht, erscheint der Grund darüber. Die Seite hört der ohnehin offenen Konsole zu und fragt nur, wenn eine Regel passt, oder einmal, wenn der Server aus ist.',
 ];

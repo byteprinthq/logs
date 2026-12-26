@@ -23,8 +23,43 @@ export interface Finding {
     line: string;
     cause: string | null;
     times: number;
+    repairs?: Repair[];
+}
+/** What a repair changes. `kind`: aside (a file gets another name), image, mode (permissions), text (lines of a file, `what` says which mend). */
+export interface Change {
+    kind: 'aside' | 'image' | 'mode' | 'text';
+    what: string | null;
+    path: string | null;
+    from: string | null;
+    to: string | null;
+    other: string | null;
+    lines: { line: number; before: string; after: string }[];
+    more: number;
+}
+/** One that can be pressed. The key is sealed by the panel: exactly this, by this person, within the hour. */
+export interface Repair extends Change {
+    key: string;
+}
+/** One that was pressed. */
+export interface Repaired extends Change {
+    id: number;
+    state: 'running' | 'done' | 'undone';
+    at: string;
+    by: string | null;
+    back: boolean;
+}
+export interface State {
+    word: string;
+    since: string | null;
+    seen: { word: string; value?: string | number; at?: string }[];
+    missing: string[];
 }
 export interface Check {
+    /** Only where nothing was given: the newest log and what belongs to it. */
+    state?: State;
+    repaired?: Repaired[];
+    /** Whether the Helper is there, takes findings with it, and this person may ask it. */
+    asks?: boolean;
     found: Finding[];
     errors: { path: string; at: number; line: string }[];
     looked: { path: string; whole: boolean }[];
@@ -98,11 +133,10 @@ export const useAbout = (uuid: string) =>
         refetchInterval: 30_000,
     });
 
-export const useCheck = (uuid: string, path: string | null, on = true, hint = false) =>
+export const useCheck = (uuid: string, path: string | null) =>
     useQuery({
-        queryKey: ['logs', uuid, 'check', path, hint],
-        queryFn: async ({ signal }) => (await http.get<Check>(`${address(uuid)}/check`, { params: { path: path ?? undefined, hint: hint ? 1 : undefined }, signal, ...LONG })).data,
-        enabled: on,
+        queryKey: ['logs', uuid, 'check', path],
+        queryFn: async ({ signal }) => (await http.get<Check>(`${address(uuid)}/check`, { params: { path: path ?? undefined }, signal, ...LONG })).data,
         retry: false,
         staleTime: 15_000,
     });

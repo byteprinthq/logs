@@ -50,3 +50,32 @@ const begin = performance.now();
 fold(many, never);
 assert.ok(performance.now() - begin < 500, 'folding 120,000 lines takes too long');
 console.log('log: all good');
+
+// The console page: every rule finds its own lines there too, and nothing in everyday lines.
+import { readFileSync } from 'node:fs';
+import { pick } from '../scripts/signs.mjs';
+import { watcher } from '../src/watch.ts';
+
+const all = JSON.parse(readFileSync('data/rules.json', 'utf8')).rules;
+for (const rule of all) {
+    for (const line of rule.test) assert.equal(watcher(pick()).line(`\u001b[33m${line}\u001b[0m`), rule.level === 'hint' ? null : 'sign', `${rule.id}: ${line}`);
+    for (const line of rule.not) if (rule.level !== 'hint') assert.ok(!new RegExp(rule.match).test(line), `${rule.id} not: ${line}`);
+}
+const quiet = watcher(pick());
+for (const line of readFileSync('tests/fine.txt', 'utf8').split('\n')) assert.notEqual(quiet.line(line), 'sign', line);
+const one = watcher(pick(), ['map is gone']);
+assert.equal(one.line('java.lang.OutOfMemoryError: Java heap space'), 'sign');
+assert.equal(one.line('java.lang.OutOfMemoryError: Java heap space'), null);
+assert.equal(one.line('[12:00:00] [Server thread/INFO]: Starting minecraft server version 26.4.1'), 'start');
+assert.equal(one.line('java.lang.OutOfMemoryError: Java heap space'), 'sign');
+assert.equal(one.line('my game: map is gone'), 'sign');
+assert.equal(one.line('\u001b[33m\u001b[1m[Pterodactyl Daemon]: ---------- Detected server process in a crashed state! ----------\u001b[0m'), 'sign');
+for (const line of ['[12:00:00 INFO]: <Steve> Starting minecraft server version 1', '<Steve> java.lang.OutOfMemoryError: Metaspace', '[CHAT] Steve[76561198000000001] : FAILED TO BIND TO PORT']) assert.equal(one.line(line), null, line);
+let started = performance.now();
+for (let n = 0; n < 100_000; n++) one.line(`[12:00:0${n % 10}] [Server thread/INFO]: Steve ${n} went to the village and Permission was not asked`);
+const took = performance.now() - started;
+assert.ok(took < 3000, `100,000 lines took ${took} ms`);
+started = performance.now();
+for (const rule of all) one.line(`${rule.has[0]} ${rule.has[0]}`.padEnd(200_000, 'a: ('));
+assert.ok(performance.now() - started < 2000, 'long lines');
+console.log(`signs: ${all.length} rules, 100,000 lines in ${Math.round(took)} ms`);
