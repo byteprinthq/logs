@@ -19,6 +19,7 @@ final class LogsProvider extends ExtensionProvider
 {
     public function boot(): void
     {
+        Named::orStop($this->id(), $this->extensionPath());
         $this->loadExtensionTranslations();
         $this->loadExtensionViews();
         // The sentences for the activity log of the panel, which only reads its own files.

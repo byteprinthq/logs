@@ -2,7 +2,7 @@
 
 Find out in a minute why a server does not run.
 
-Made by [Zrzur](https://zrzur.com), part of [Byteprint](https://github.com/byteprinthq): extensions and a new look for Pterodactyl v2.
+Made by [Zrzur](https://zrzur.com), part of [Bloxent](https://github.com/bloxent): extensions and a new look for Pterodactyl v2.
 
 ![The Logs page: what went wrong, above the log itself](art/page.webp)
 
@@ -148,15 +148,15 @@ unless the extension Languages is installed.
 
 You need Pterodactyl v2 with PHP 8.4.
 
-**In the panel.** Download the `.pteroext` file of the [newest release](https://github.com/byteprinthq/logs/releases/latest). In the admin area open **Extensions**, press **Install**,
+**In the panel.** Download the `.pteroext` file of the [newest release](https://github.com/bloxent/logs/releases/latest). In the admin area open **Extensions**, press **Install**,
 choose the file and tick **Enable after install**. For an update do the same with the newer file; the panel asks before it replaces the old one.
 
-**With one press.** Our free page [Byteprint](https://github.com/byteprinthq/byteprint#install) in the admin area lists all our extensions, installs and updates them, and goes back when
+**With one press.** Our page [Bloxent](https://github.com/bloxent/bloxent#install) in the admin area lists all our extensions, installs and updates them, and goes back when
 you do not like a version. You bring it into the panel once.
 
-**With one line.** [byp](https://github.com/byteprinthq/byteprint) is our free tool for the machine the panel runs on. It installs, updates and takes back:
+**With one line.** [blx](https://github.com/bloxent/bloxent) is our tool for the machine the panel runs on. It installs, updates and takes back:
 
-    byp install https://github.com/byteprinthq/logs
+    blx install https://github.com/bloxent/logs
 
 The panel's scheduler (cron) has to run, as Pterodactyl asks for anyway: it deletes links whose time is over.
 
@@ -272,7 +272,7 @@ panel, and the key still stays for a try by hand. Administrators see all open on
 
 ## Remove it
 
-    byp remove logs
+    blx remove logs
 
 Files of servers stay as they are; what was repaired stays repaired, but can no longer be taken back. Links stop working at once. The tables `logsx_shares` and
 `logsx_repairs` stay in the database, as with every extension of the panel; `DROP TABLE logsx_shares, logsx_repairs;` and
@@ -281,14 +281,14 @@ and stops; the second within 15 minutes goes through. Their keys are in the tabl
 
 ## Build it yourself
 
-    byp dev
+    blx dev
 
 Tests: `node tests/log.test.mjs`, which also tries every rule in the browser's way. `tests/unit.php` and `tests/panel.php` run inside a test panel, their first lines say how; the second one makes a server of its own on
 a real node and deletes it again. `python tests/write.py <folder> 300` writes logs to try, one of them with 300 MB.
 
 ## Made by Zrzur
 
-This is part of [Byteprint](https://github.com/byteprinthq), a volunteer project by [Zrzur](https://zrzur.com), the open-source group chat for friends and communities.
+This is part of [Bloxent](https://github.com/bloxent), a volunteer project by [Zrzur](https://zrzur.com), the open-source group chat for friends and communities.
 Questions and wishes: the issues here, or the [Zrzur server](https://zrzur.cc/zrzur).
 
 ## Licence
@@ -302,3 +302,5 @@ Questions and wishes: the issues here, or the [Zrzur server](https://zrzur.cc/zr
 - Parts that came from others keep their own licence. They are named in the file.
 
 The source is open to read; it is not "open source" in the sense of the Open Source Initiative, because of the third point.
+
+The line "Bloxent by Zrzur" has to stay visible. Where it is removed or hidden, the extensions of Bloxent stop until it is back. The panel, its servers and its files are not touched, and nothing is sent to us. Other changes to the code are allowed as the license says.

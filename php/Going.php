@@ -16,7 +16,7 @@ final class Going
     {
         try {
             $count = Sent::query()->count();
-            // byp takes an extension out again when putting it in went wrong. Nothing may stand in the way of that.
+            // blx takes an extension out again when putting it in went wrong. Nothing may stand in the way of that.
             $new = Extension::query()->where('identifier', 'logs')->where('created_at', '>', now()->subHour())->exists();
         } catch (Throwable) {
             return;
